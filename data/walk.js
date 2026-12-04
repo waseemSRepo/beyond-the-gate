@@ -18,7 +18,7 @@
       ],
     },
     european: {
-      id: 'european', clock: '11:00', deadline: '2:00',
+      id: 'european', clock: '11:00', deadline: '2:00', slack: 15,   // slack = minutes this visitor can run over; the family's prayer time has none
       answers: { time: 't180', who: 'solo', care: ['christian', 'history'] },
       walk: [
         { id: 'jaffa',     t: '11:00', dur: 5 },
@@ -36,12 +36,20 @@
   // The family's shortened walk is part of the scripted demo: a quicker Dome of the Rock, then prayer.
   const SHORT = { family: { dome: { id: 'domeShort', t: '2:06' }, asr: { id: 'asrLate', t: '2:18' } } };
 
-  // Food places that can be added. `on` = the two stops it sits between, `f` = how far along that leg.
+  // Food places the visitor can choose to eat at. `on` = the two stops it sits between, `f` = how far along that leg,
+  // `dur` = minutes there, `tags` = the interests (from the three questions) it speaks to.
+  // There is deliberately nothing here about payment or partnership: it must never decide who is suggested.
   const foods = {
-    juice:  { id: 'juice',  persona: 'family',   on: ['kaak', 'qattanin'], f: 0.78, dur: 3,  diet: ['halal', 'vegetarian', 'kids'] },
-    knafeh: { id: 'knafeh', persona: 'european', on: ['muristan', 'via'],  f: 0.34, dur: 10, diet: ['halal', 'vegetarian'] },
+    falafel:  { id: 'falafel',  persona: 'family',   on: ['kaak', 'qattanin'], f: 0.30, dur: 6,  diet: ['halal', 'vegetarian', 'kids'], tags: ['food', 'markets'] },
+    mutabbaq: { id: 'mutabbaq', persona: 'family',   on: ['kaak', 'qattanin'], f: 0.55, dur: 8,  diet: ['halal', 'vegetarian', 'kids'], tags: ['food', 'history'] },
+    juice:    { id: 'juice',    persona: 'family',   on: ['kaak', 'qattanin'], f: 0.78, dur: 3,  diet: ['halal', 'vegetarian', 'kids'], tags: ['food'] },
+    coffee:   { id: 'coffee',   persona: 'european', on: ['muristan', 'via'],  f: 0.16, dur: 8,  diet: ['halal', 'vegetarian'], tags: ['history'] },
+    knafeh:   { id: 'knafeh',   persona: 'european', on: ['muristan', 'via'],  f: 0.34, dur: 10, diet: ['halal', 'vegetarian'], tags: ['food', 'history'] },
+    sesame:   { id: 'sesame',   persona: 'european', on: ['muristan', 'via'],  f: 0.60, dur: 5,  diet: ['halal', 'vegetarian', 'kids'], tags: ['markets', 'history'] },
   };
   const diets = { kaak: ['halal', 'vegetarian', 'kids'], hummus: ['halal', 'vegetarian'] };
+  const OFFER_GAP = 20;     // minutes between two food suggestions
+  const OFFER_NEAR = 150;   // metres: suggest food when a place is this close on the way
 
   const questions = [
     { key: 'time', opts: ['t45', 't90', 't180', 'half'] },
@@ -99,6 +107,7 @@
       const fd = foods[input && input.food_id];
       if (!fd || fd.persona !== pid) return fail('not_on_this_walk');
       if (mods.added.includes(fd.id)) return fail('already_added');
+      if (mods.added.some(x => foods[x].on[0] === fd.on[0])) return fail('already_eating_on_this_stretch');
       const a = index(fd.on[0]), b = index(fd.on[1]);
       if (a < 0 || b !== a + 1) return fail('not_on_this_walk');
       if (a < at || (a === at && (pos.f || 0) >= fd.f - 0.01)) return fail('already_passed');
@@ -127,6 +136,20 @@
     return fail('unknown_tool');
   }
 
+  // The food places this visitor could still choose now. Only four things decide it: whether the place is still ahead
+  // (distance; the page sorts by it), the time left, the group, and the visitor's interests.
+  function foodChoices(pid, mods, pos) {
+    const P = personas[pid], limit = toMin(P.deadline) + (P.slack || 0);
+    return Object.values(foods).filter(fd => fd.persona === pid).map(fd => {
+      const r = applyTool(pid, mods, pos, 'add_food_stop', { food_id: fd.id });
+      if (!r.ok) return null;                                                   // behind the visitor, or not on this walk
+      if (toMin(r.result.arrival) > limit) return null;                         // no time for it
+      if (P.answers.who === 'family' && !fd.diet.includes('kids')) return null;  // must suit children
+      return { id: fd.id, minutes: fd.dur, arrival: r.result.arrival, dietary: fd.diet,
+        interests: fd.tags.filter(x => P.answers.care.includes(x)).length, on: fd.on, f: fd.f };
+    }).filter(Boolean);
+  }
+
   // What the guide is told about the walk right now.
   function describe(pid, mods, pos) {
     const P = personas[pid], stops = currentStops(pid, mods), at = Math.max(0, Math.min(pos.at | 0, stops.length - 1));
@@ -135,10 +158,9 @@
       stops: stops.map((s, i) => ({ id: s.id, time: s.t, status: i < at ? 'visited' : i === at ? 'here_or_just_left' : 'ahead',
         ...(s.food ? { food: true } : {}), ...(s.optional ? { optional: true } : {}), ...(s.added ? { added_by_visitor: true } : {}) })),
       skipped: mods.skipped, shortened: mods.short,
-      food_places_that_can_be_added: Object.values(foods).filter(fd => fd.persona === pid && !mods.added.includes(fd.id))
-        .map(fd => ({ id: fd.id, between: fd.on, minutes: fd.dur, can_add_now: applyTool(pid, mods, pos, 'add_food_stop', { food_id: fd.id }).ok })),
+      food_places_the_visitor_can_choose_now: foodChoices(pid, mods, pos).map(c => ({ id: c.id, minutes: c.minutes, arrival_if_chosen: c.arrival })),
     };
   }
 
-  root.BTG_WALK = { personas, foods, diets, questions, place, newMods, cleanMods, currentStops, skippedStops, arrival, applyTool, describe };
+  root.BTG_WALK = { personas, foods, diets, questions, place, toMin, OFFER_GAP, OFFER_NEAR, newMods, cleanMods, currentStops, skippedStops, arrival, applyTool, foodChoices, describe };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.mjs"
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "audio": "node tools/wav-to-mp3.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0"
+  },
+  "devDependencies": {
+    "lamejs": "^1.2.0"
   }
 }

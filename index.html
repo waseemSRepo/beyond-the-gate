@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ما وراء الباب</title>
+<title>دروب</title>
 
 <!-- Languages. One file per language; add a new language by adding its file here. The first one is the default. -->
 <script src="lang/ar.js"></script>
@@ -15,7 +15,11 @@
 <script src="data/geo.js"></script>
 <script src="data/walk.js"></script>
 <script src="data/photos.js"></script>
+<script src="vendor/qrcode/qrcode.js"></script>
+<script src="data/passport.js"></script>
 <script src="guide.js"></script>
+<script src="passport.js"></script>
+<script src="food.js"></script>
 
 <style>
   :root {
@@ -204,6 +208,29 @@
   .look b { color: #7a5613; }
   .rev { margin-top: 10px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
   .novoice { margin-top: 8px; font-size: 11.5px; color: var(--red); }
+  .sheet.food { max-height: 92%; overflow-y: auto; padding-top: 18px; }
+  .sheet .sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .fcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin-top: 10px; }
+  .fcard .who b { font-size: 14.5px; }
+  .tease { display: none; }
+  .fcard.on .tease { display: block; }
+  .tbar { height: 4px; border-radius: 2px; background: var(--stone-2); margin-top: 10px; overflow: hidden; }
+  .tbar i { display: block; height: 100%; width: 0; background: var(--gold); }
+  .tease p { margin-top: 8px; font-size: 13px; line-height: 1.6; color: #3d3124; }
+  .facts { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #3d3124; }
+  .fcard .chips { margin-top: 8px; }
+  .coinline { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--green); }
+  .btn.sm { margin-top: 10px; padding: 11px; font-size: 14.5px; }
+  .fair { margin-top: 12px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .avatar.teller { position: relative; overflow: hidden; }
+  .avatar.teller img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .rec { margin-top: 12px; }
+  .rec .tag { font-size: 11.5px; font-weight: 700; color: var(--gold); }
+  .recbar { margin-top: 2px; padding: 9px 0; cursor: pointer; touch-action: none; }
+  .recbar > div { height: 6px; border-radius: 3px; background: var(--stone-2); overflow: hidden; }
+  .recbar i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 3px; }
+  .rectime { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hero .rec .tag { color: var(--gold-soft); }
 
   /* Salah al-Din */
   .hero {
@@ -275,6 +302,59 @@
   .chat-form button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink); color: var(--stone); font-size: 15px; cursor: pointer; flex: none; }
   .chat-form button:disabled, .chat-chips button:disabled { opacity: .45; }
 
+  /* Jerusalem passport */
+  .appbar .brand { flex: 1; }
+  .coins { border: 1.5px solid var(--gold); background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; display: flex; gap: 5px; align-items: center; margin-inline-end: 8px; }
+  .coins.bump { animation: bump .5s ease; }
+  @keyframes bump { 40% { transform: scale(1.25); background: var(--gold-soft); } }
+  .coin-pop { position: absolute; left: 50%; transform: translateX(-50%); z-index: 2000; background: var(--gold); color: #fff; font-weight: 750; font-size: 14px;
+              padding: 6px 14px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.3); pointer-events: none; white-space: nowrap; animation: coin 1.7s ease forwards; }
+  @keyframes coin { 0% { opacity: 0; margin-top: 26px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -22px; } }
+  .reward-pop { position: absolute; top: 104px; left: 16px; right: 16px; z-index: 2000; display: flex; gap: 12px; align-items: center; text-align: start; cursor: pointer;
+                background: var(--ink); color: var(--stone); border: 2px solid var(--gold); border-radius: 16px; padding: 12px 14px; font-size: 13px; font-family: inherit; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: in .4s ease; }
+  .reward-pop span:first-child { font-size: 26px; }
+  .reward-pop b { display: block; color: var(--gold-soft); font-size: 14.5px; }
+  .passlayer { position: absolute; inset: 0; top: 78px; z-index: 1500; }
+  .passlayer .sheet-wrap { top: -78px; }
+  .pass { position: absolute; inset: 0; background: var(--stone); overflow-y: auto; padding: 14px 20px 0; display: flex; flex-direction: column; animation: up .3s ease; }
+  .pass::-webkit-scrollbar { display: none; }
+  .pass-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .pass .x { border: 0; background: var(--stone-2); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: var(--ink); font-size: 13px; flex: none; }
+  .pass h3 { font-size: 15px; margin: 20px 0 8px; }
+  .pass .small { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .wallet { margin-top: 14px; background: linear-gradient(160deg, #3a2a14, #1d1710); color: var(--stone); border-radius: 18px; padding: 16px; }
+  .wallet .big { font-size: 26px; font-weight: 750; user-select: none; }
+  .wallet .small { color: #cdbd9f; margin-top: 8px; }
+  .pbar { height: 7px; background: rgba(120,100,70,.22); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .pbar i { display: block; height: 100%; background: var(--gold); border-radius: 4px; transition: width .6s; }
+  .wallet .pbar { background: rgba(255,255,255,.16); }
+  .reward, .coll, .pwalk { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 8px; }
+  .reward { opacity: .7; } .reward.on { opacity: 1; border-color: var(--gold); }
+  .rrow, .crow, .pwalk { display: flex; align-items: center; gap: 10px; }
+  .ric, .cic { font-size: 20px; flex: none; }
+  .rrow > div, .pwalk > div { flex: 1; min-width: 0; }
+  .rrow b, .pwalk b { display: block; font-size: 14px; }
+  .rrow span, .pwalk span { font-size: 12px; color: var(--muted); }
+  .mini { border: 0; background: var(--ink); color: var(--stone); border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 650; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .qr { text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .qrbox { width: 150px; margin: 0 auto; }
+  .qrbox svg { display: block; width: 100%; height: auto; }
+  .qr .code { font-family: ui-monospace, Menlo, monospace; font-size: 18px; font-weight: 700; letter-spacing: .08em; margin: 6px 0 2px; }
+  .crow b { font-size: 14px; flex: 1; }
+  .crow .count { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .badge { background: var(--gold-soft); color: #7a5613; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .coll.full { border-color: var(--gold); }
+  .items { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .items span { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--stone); color: var(--muted); }
+  .items span.got { background: #d8eadf; color: var(--green); font-weight: 650; }
+  .passmap { height: 250px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); position: relative; flex: none; }
+  #passMap { position: absolute; inset: 0; font-family: inherit; }
+  .pm { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2.5px solid #a89a84; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .pm.got { background: var(--green); border-color: #fff; }
+  .pwalk .when { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .field { display: block; width: 100%; margin-top: 10px; border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px; font-size: 15px; font-family: inherit; background: #fff; color: var(--ink); outline: none; }
+  .field:focus { border-color: var(--gold); }
+
   .end { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; }
   .end .big { font-size: 28px; font-weight: 700; line-height: 1.3; }
   .end .alt { font-size: 26px; color: var(--gold); margin-bottom: 10px; }
@@ -295,6 +375,7 @@
   <div class="status" dir="ltr"><span id="clock">1:00</span><span>●●● 5G ▮</span></div>
   <header class="appbar">
     <span class="brand" id="brand"></span>
+    <button class="coins" id="coinPill" onclick="Passport.open()"></button>
     <div class="lang" id="langSw" role="group"></div>
   </header>
   <div class="body">
@@ -315,6 +396,7 @@
     <div class="chatlayer" id="chatLayer" hidden></div>
   </div>
   <div id="overlay"></div>
+  <div class="passlayer" id="passLayer" hidden></div>
 </main>
 
 <script>
@@ -395,7 +477,67 @@ function pickVoice() {
 }
 if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; }
 
-function stopSpeech() { storyToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+function stopSpeech() { storyToken++; if (window.speechSynthesis) speechSynthesis.cancel(); if (recNow) recNow.pause(); }
+
+/* Recorded stories. A stop's recording is the file audio/<language>/<stop id>.mp3 (see audio/README.md).
+   Nothing is listed anywhere: the card looks for the file, and uses the computer voice when there is none. */
+const RECS = {}; let recNow = null, recKeep = null;
+function recording(stopId) {
+  const url = `audio/${lang}/${stopId}.mp3`;
+  return RECS[url] || (RECS[url] = new Promise(ok => {
+    const a = new Audio(); a.preload = 'metadata';
+    a.onloadedmetadata = () => ok(a); a.onerror = () => ok(null);
+    setTimeout(() => ok(null), 8000);   // very slow connection: carry on with the computer voice
+    a.src = url;
+  }));
+}
+const mmss = x => { x = Math.max(0, Math.round(x || 0)); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; };
+
+// Plays a recording and reports progress. onEnd(heard) says whether it was really listened to (not dragged to the end).
+function playRecording(a, onTime, onEnd) {
+  let last = a.currentTime, heard = a.heard || 0;
+  recNow = a;
+  a.ontimeupdate = () => {
+    const d = a.currentTime - last; last = a.currentTime;
+    if (d > 0 && d < 1.5) a.heard = heard += d;
+    onTime && onTime(a.currentTime, a.duration);
+  };
+  a.onended = () => { const ok = heard >= a.duration * 0.9; a.heard = 0; a.currentTime = 0; onEnd && onEnd(ok); };
+  return a.play();
+}
+
+// The listen button of a story card: the recording with play/pause and a progress bar, or the computer voice.
+function wireStory(s, text) {
+  const btn = $('play'); if (!btn) return;
+  btn.onclick = () => { stopSpeech(); if (!speak(plain(text), { rate: 0.95, pitch: 1 }, () => Passport.listened(s.id))) noVoiceNote($('card')); };
+  recording(s.id).then(a => {
+    if ($('play') !== btn) return;         // the card has gone or was redrawn
+    const auto = st.auto; st.auto = false;   // only a card opened by arriving starts by itself, and only once
+    if (!a) return;                        // no recording in this language: the computer voice stays
+    btn.closest('.who').insertAdjacentHTML('afterend', `
+      <div class="rec"><span class="tag">🎙 ${t('card.recorded')}</span>
+        <div class="recbar" id="recBar"><div><i id="recFill"></i></div></div>
+        <div class="rectime"><bdi id="recAt"></bdi><bdi>${mmss(a.duration)}</bdi></div></div>`);
+    const icon = () => {
+      btn.innerHTML = a.paused ? '<span class="flip">▶</span>' : '❚❚';
+      btn.setAttribute('aria-label', t(a.paused ? 'card.listen' : 'card.pause'));
+    };
+    const show = () => { if (!$('recFill')) return; $('recFill').style.width = (a.currentTime / a.duration * 100) + '%'; $('recAt').textContent = mmss(a.currentTime); };
+    const start = () => {
+      stopSpeech();
+      const p = playRecording(a, show, heard => { icon(); show(); if (heard) Passport.listened(s.id); });
+      if (p) p.catch(() => {});   // the browser may refuse to start sound by itself; the button still works
+    };
+    a.onplay = a.onpause = icon;
+    btn.onclick = () => (a.paused ? start() : a.pause());
+    $('recBar').onclick = e => {
+      const r = $('recBar').getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+      a.currentTime = Math.max(0, Math.min(0.999, isRtl() ? 1 - x : x)) * a.duration; show();
+    };
+    icon(); show();
+    if (auto || a === recKeep) start();
+  });
+}
 
 // Speaks one line in the selected language; calls done() when finished.
 // With no voice for that language the line is shown silently for a reading-length pause.
@@ -610,6 +752,7 @@ function walk() {
 // The app functions that change a walk: add_food_stop, skip_stop, shorten_route.
 // Used by the "running late" button and by the guide; the rules themselves are in data/walk.js.
 function applyAction(name, input) {
+  if (name === 'show_food_choices') return { ok: Food.open('asked') > 0, result: {} };   // the visitor chooses from the places' stories
   const w0 = walk(), r = W.applyTool(w0.p.id, w0.mods, { at: w0.at, f: w0.f }, name, input || {});
   if (!r.ok) return r;
   MODS[w0.p.id] = r.mods;
@@ -716,7 +859,7 @@ function renderWalk() {
   }
 
   // Buttons
-  const after = () => go(SCENES.findIndex((s, i) => i > scene && !s.walk));
+  const after = leaveWalk;
   if (late && !w.short) button(t('late.button'), 'late', () => { applyAction('shorten_route'); render(); }, '⏱');
   else {
     if (late) button(t('late.cta'), '', after);
@@ -726,6 +869,7 @@ function renderWalk() {
   }
 
   if (st.card != null) renderCard(w); else cardLayer.hidden = true;
+  Food.sync(w);
 }
 
 // Demo mode: move the dot to the end of the current direction step.
@@ -743,12 +887,20 @@ function nextStep() {
   })();
 }
 
+// Leaving a walk for the next part of the demo: the passport records it first (and may offer to save a profile).
+function leaveWalk() {
+  const next = SCENES.findIndex((s, i) => i > scene && !s.walk);
+  Passport.endWalk(walk().p.id, () => go(next));
+}
+
 // Reaching a stop opens its story card. Stops that are scenes of the pitch switch to that scene.
 function arrive() {
   const w = walk(), at = w.at + 1, id = w.stops[at].id;
+  Passport.visit(w.p.id, id);
   const sc = SCENES.findIndex(s => s.walk && s.walk.p === w.p && s.walk.card && s.walk.stop === id);
   if (sc >= 0 && sc !== scene) return go(sc, true);
-  st = { ...st, at, step: 0, liveF: 0, card: at };
+  st = { ...st, at, step: 0, liveF: 0, card: at, auto: true };
+  Food.ate(w.stops[at]);
   render();
 }
 
@@ -779,8 +931,12 @@ function wireGallery() {
 function renderCard(w) {
   const i = st.card, s = w.stops[i], n = i + 1, total = w.stops.length;
   cardLayer.hidden = false; cardFoot.innerHTML = '';
-  const close = () => { stopSpeech(); st.card = null; render(); };
+  const close = () => { stopSpeech(); st.card = null; st.auto = false; render(); };
   const cbtn = (label, cls, fn, icon, flip) => button(label, cls, fn, icon, flip, cardFoot);
+  const stopFooter = () => {
+    const last = i === w.stops.length - 1 && i === w.at;
+    cbtn(t(last ? 'card.finish' : i === w.at ? 'card.next' : 'card.close'), '', last ? () => { stopSpeech(); leaveWalk(); } : close);
+  };
 
   if (s.id === 'kaak') {
     cardBody.innerHTML = gallery(s.id) + `
@@ -791,15 +947,15 @@ function renderCard(w) {
         <div class="chip sm on">${t('kaak.diet.kids')}</div><div class="chip sm">${t('kaak.diet.kosher')}</div>
       </div>
       <div class="card" id="card">
-        <div class="who"><div class="avatar">🥯</div>
+        <div class="who">${Food.avatar('kaak', '🥯')}
           <div><b>${t('kaak.who')}</b><span>${t('kaak.role')}</span></div>
           <button class="play" id="play" aria-label="${t('card.listen')}"><span class="flip">▶</span></button></div>
         <div class="text">${t('kaak.story')}</div>
         <div class="look"><b>${t('common.lookNow')}</b> ${t('kaak.look')}</div>
         <div class="rev">${t('kaak.confirmed')} · <u>${t('kaak.closed')}</u> · <u>${t('kaak.wrong')}</u></div>
       </div>
-      <div class="toast">🎧 ${t('kaak.toast')}</div>`;
-    $('play').onclick = () => { stopSpeech(); if (!speak(plain(t('kaak.story')), { rate: 0.95, pitch: 1 })) noVoiceNote($('card')); };
+      <div class="toast">🪙 ${Passport.nextText()}</div>`;
+    wireStory(s, t('kaak.story'));
     cbtn(t('kaak.cta'), '', close);
   }
 
@@ -823,14 +979,27 @@ function renderCard(w) {
         <div class="rev">${t('saladin.reviewed')}</div>
       </div>`;
     const leave = () => go(SCENES.findIndex(x => x.id === 'late'), true);
-    const play = () => {
+    const play = async () => {
       stopSpeech(); const token = storyToken;
       $('wave').classList.add('live'); $('look').style.display = 'none';
       cardFoot.innerHTML = ''; cbtn(t('saladin.skip'), 'ghost', finish);
+      const a = await recording(s.id);
+      if (token !== storyToken) return;
+      if (a) {
+        a.currentTime = 0; a.heard = 0;
+        const p = playRecording(a, (now, dur) => {
+          if (token !== storyToken) return;
+          const k = Math.min(lines.length - 1, Math.floor(now / dur * lines.length));
+          $('lines').innerHTML = `<p>${lines[k]}</p>`; $('prog').style.width = (now / dur * 100) + '%';
+          if (k >= lines.length - 2) $('look').style.display = 'block';
+        }, heard => { if (token !== storyToken) return; if (heard) Passport.listened(s.id); finish(); });
+        if (p) p.catch(() => {});
+        return;
+      }
       let k = 0;
       (function line() {
         if (token !== storyToken) return;
-        if (k >= lines.length) return finish();
+        if (k >= lines.length) { Passport.listened(s.id); return finish(); }   // heard to the end (skipping does not count)
         $('lines').innerHTML = `<p>${lines[k]}</p>`;
         $('prog').style.width = ((k + 1) / lines.length * 100) + '%';
         if (k === lines.length - 2) $('look').style.display = 'block';
@@ -873,6 +1042,27 @@ function renderCard(w) {
     else cbtn(t('saladin.play'), 'gold', play, '▶', true);
   }
 
+  // A food place: the story of the place, told by its storyteller (recording or computer voice), with what to order
+  else if (s.food && lookup('en', 'food.places.' + s.id)) {
+    const x = t('food.places.' + s.id), diet = (W.foods[s.id] || {}).diet || W.diets[s.id] || [];
+    cardBody.innerHTML = gallery(s.id) + `
+      <div class="eyebrow">${t('food.eyebrow', { n, total, min: s.dur })}</div>
+      <h2>${t('places.' + s.id)}</h2>
+      <div class="chips" style="margin-top:12px">${diet.map(d => `<div class="chip sm on">${t('kaak.diet.' + d)}</div>`).join('')}</div>
+      <div class="card" id="card">
+        <div class="who">${Food.avatar(s.id)}
+          <div><b>${x.teller}</b><span>${x.tellerRole}</span></div>
+          <button class="play" id="play" aria-label="${t('card.listen')}"><span class="flip">▶</span></button></div>
+        <div class="eyebrow" style="margin-top:12px">${t('food.storyOf')}</div>
+        <div class="text" style="margin-top:4px">${x.story}</div>
+        <div class="look"><b>${t('food.order')}:</b> ${x.order} · <bdi dir="ltr">${x.price}</bdi></div>
+        <div class="rev">🪙 ${Food.coinLine()}</div>
+      </div>
+      <div class="toast">🪙 ${Passport.nextText()}</div>`;
+    wireStory(s, x.story);
+    stopFooter();
+  }
+
   else {
     const voice = t(`stops.${s.id}.voice`), note = t(`stops.${s.id}.note`);
     cardBody.innerHTML = gallery(s.id) + `
@@ -884,10 +1074,8 @@ function renderCard(w) {
           <button class="play" id="play" aria-label="${t('card.listen')}"><span class="flip">▶</span></button></div>` : ''}
         <div class="text">${note}</div>
       </div>`;
-    if ($('play')) $('play').onclick = () => { stopSpeech(); if (!speak(plain(note), { rate: 0.95, pitch: 1 })) noVoiceNote($('card')); };
-    const last = i === w.stops.length - 1 && i === w.at;
-    cbtn(t(last ? 'card.finish' : i === w.at ? 'card.next' : 'card.close'), '', last
-      ? () => { stopSpeech(); go(SCENES.findIndex((x, j) => j > scene && !x.walk)); } : close);
+    wireStory(s, note);
+    stopFooter();
   }
   cardBody.scrollTop = 0;
   wireGallery();
@@ -899,14 +1087,14 @@ const SCENES = [
   { id: 'gate1',   run: gateScene(FAMILY), clock: FAMILY.clock },
   { id: 'q1',      run: questionScene(FAMILY), clock: FAMILY.clock },
   { id: 'plan1',   run: planScene(FAMILY, WALK_FAMILY), clock: FAMILY.clock },
-  { id: 'walk1',   walk: { p: FAMILY } },                 // map, leaving Damascus Gate
+  { id: 'walk1',   walk: { p: FAMILY, stop: 'damascus', card: true } },   // at Damascus Gate: its story, then the map
   { id: 'kaak',    walk: { p: FAMILY, stop: 'kaak', card: true } },     // arrived at the ka'ak stop
   { id: 'saladin', walk: { p: FAMILY, stop: 'qibli', card: true } },     // arrived at Al-Qibli
   { id: 'late',    walk: { p: FAMILY, stop: 'qibli', late: true } },     // behind schedule, on the map
   { id: 'gate2',   run: gateScene(EUROPEAN), clock: EUROPEAN.clock },
   { id: 'q2',      run: questionScene(EUROPEAN), clock: EUROPEAN.clock },
   { id: 'plan2',   run: planScene(EUROPEAN, WALK_EUROPEAN), clock: EUROPEAN.clock },
-  { id: 'walk2',   walk: { p: EUROPEAN } },
+  { id: 'walk2',   walk: { p: EUROPEAN, stop: 'jaffa', card: true } },
   { id: 'end',     run: endScene },
 ];
 
@@ -917,9 +1105,11 @@ const SCENES = [
 function go(n, keep) {
   scene = Math.max(0, Math.min(SCENES.length - 1, n));
   const w = SCENES[scene].walk;
-  if (w && !keep) { MODS[w.p.id] = W.newMods(); Guide.reset(); }
-  const at = w && w.stop ? Math.max(0, W.currentStops(w.p.id, MODS[w.p.id]).findIndex(s => s.id === w.stop)) : 0;
-  st = w ? { at, step: 0, card: w.card ? at : null } : {};
+  if (w && !keep) { MODS[w.p.id] = W.newMods(); Guide.reset(); Food.reset(w.p.id); }
+  const list = w ? W.currentStops(w.p.id, MODS[w.p.id]) : [];
+  const at = w && w.stop ? Math.max(0, list.findIndex(s => s.id === w.stop)) : 0;
+  st = w ? { at, step: 0, card: w.card ? at : null, auto: !!w.card } : {};
+  if (w) { if (!keep) Passport.begin(w.p.id); Passport.visit(w.p.id, list[at].id); Food.ate(list[at]); }
   screen.scrollTop = 0;
   screen.style.animation = 'none'; void screen.offsetWidth; screen.style.animation = '';
   render();
@@ -928,6 +1118,8 @@ function go(n, keep) {
 // Draws the current scene in the current language (also used when the language changes).
 function render() {
   const L_ = LANGS[lang], s = SCENES[scene];
+  // A redraw of the same card (the location arriving, a coin, the chat) must not cut its recording off
+  recKeep = recNow && !recNow.paused ? recNow : null; setTimeout(() => { recKeep = null; }, 0);
   stopSpeech(); overlay.innerHTML = ''; foot.innerHTML = '';
   document.documentElement.lang = lang;
   document.documentElement.dir = L_.dir;
@@ -955,6 +1147,7 @@ function render() {
     s.run();
   }
   Guide.sync();
+  Passport.sync();
 }
 
 // Arrow keys follow reading direction: "forward" is right in English, left in Arabic.
@@ -965,17 +1158,20 @@ document.addEventListener('keydown', e => {
   if (e.key === back) go(scene - 1);
 });
 
-// Optional deep link for rehearsals: ?lang=en&scene=5&state=done|sheet|cut|card&at=2&step=1
+// Optional deep link for rehearsals: ?lang=en&scene=5&state=done|sheet|cut|card|map|food&at=2&step=1
 go(+params.get('scene') || 0);
 if (SCENES[scene].walk) {
   const s0 = params.get('state');
-  if (params.get('at')) st.at = +params.get('at');
+  if (params.get('at')) { st.at = +params.get('at'); st.card = null; }
   if (params.get('step')) st.step = +params.get('step');
   if (s0 === 'done') st.done = true;
   if (s0 === 'sheet') { st.done = true; st.sheet = true; }
   if (s0 === 'cut') applyAction('shorten_route');
   if (s0 === 'chat') Guide.open();
+  if (s0 === 'passport') Passport.open();
   if (s0 === 'card') st.card = st.at;
+  if (s0 === 'map') st.card = null;
+  if (s0 === 'food') { st.card = null; Food.open('asked'); }
   render();
 }
 </script>

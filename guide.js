@@ -5,7 +5,7 @@
 
 const Guide = (() => {
   const S = { open: false, busy: false, live: null, offline: false, msgs: [] };
-  const OFFLINE = ['open', 'pray', 'kids', 'hungry', 'late'];
+  const OFFLINE = ['open', 'pray', 'kids', 'hungry', 'late'];   // 'hungry' opens the food choices (food.js)
   const el = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -59,9 +59,9 @@ const Guide = (() => {
     const pid = walk().p.id, base = `guide.offline.${k}.`;
     const pick = v => (typeof v === 'string' ? v : v[pid]);
     let text, changed = false;
-    if (k === 'hungry' || k === 'late') {
-      const food = Object.values(BTG_WALK.foods).find(f => f.persona === pid);
-      const r = k === 'hungry' ? applyAction('add_food_stop', { food_id: food.id }) : applyAction('shorten_route', {});
+    if (k === 'hungry') text = t(base + (Food.open('asked') ? 'ok' : 'fail'));   // the visitor chooses from the places' stories
+    else if (k === 'late') {
+      const r = applyAction('shorten_route', {});
       noteFor(r); changed = r.ok;
       text = r.ok ? pick(t(base + 'ok')).replace('{t}', r.result.arrival) : t(base + 'fail');
     } else text = pick(t(base + 'a'));
@@ -75,6 +75,7 @@ const Guide = (() => {
     S.msgs.push({ role: 'user', text });
     const example = OFFLINE.find(k => t(`guide.offline.${k}.q`) === text);
 
+    if (example === 'hungry') { answerOffline(example); return draw(); }   // tapping "I'm hungry" always opens the food choices, with or without the AI
     if (!S.live) { goOffline(); return answerOffline(example) ? render() : draw(); }
 
     S.busy = true; draw();
@@ -136,5 +137,5 @@ const Guide = (() => {
     el('chatMsgs').scrollTop = el('chatMsgs').scrollHeight;
   }
 
-  return { open, close, sync, reset, send, state: S };
+  return { open, close, sync, reset, send, note: noteFor, state: S };
 })();
