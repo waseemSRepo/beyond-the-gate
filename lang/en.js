@@ -85,6 +85,10 @@
       muristan:  { name: 'The Muristan', voice: 'Narrator', note: 'Where the Knights Hospitaller ran a hospital for pilgrims' },
       via:       { name: 'Via Dolorosa', voice: 'A brother of the Franciscan custody', note: 'Walked every Friday for centuries. Follow the stations downhill' },
       back:      { name: 'Back at Jaffa Gate', voice: '', note: 'On time for the bus' },
+
+      // Food places the guide can add to a walk. `find` is added to the directions that lead there.
+      juice:     { name: 'Juice stand · 3 min', voice: 'Samir, presses pomegranates by the kilo', note: 'Fresh pomegranate and orange juice, pressed while you wait', find: 'The juice stand is on your left, with pomegranates piled on the counter.' },
+      knafeh:    { name: 'Knafeh stop · 10 min', voice: 'The family that has made knafeh here for three generations', note: 'Warm knafeh cut from a wide round tray, eaten standing', find: 'The knafeh shop is on your right, with wide round trays in the window.' },
     },
 
     kaak: {
@@ -115,6 +119,18 @@
       skip: 'Skip to the end',
       more: 'Tell me more',
       next: 'Continue the walk',
+      // Pre-written questions the visitor can tap after the story. Written and reviewed by people, never generated.
+      ask: {
+        title: 'Ask Salah al-Din',
+        qa: [
+          { q: 'Why did you spare the people of the city?',
+            a: 'Their commander, Balian, came out to ask for terms. I had sworn to take the city by the sword, as it was taken from us. But my counsellors judged that a surrender on terms would keep my oath. So each bought their freedom: ten dinars for a man, five for a woman, and forty days to pay. Many who had nothing, my brother al-Adil and I set free. Not all: those left unransomed were taken captive.' },
+          { q: 'What happened to the churches?',
+            a: 'Some urged me to pull down the Church of the Holy Sepulchre. I refused. It was closed for a few days, then opened again, and the Eastern Christians kept their place in it. This mosque the Franks had used as a palace and a headquarters for their knights, and on the Dome of the Rock they had raised a cross. Both were returned to prayer.' },
+          { q: 'Where did this pulpit come from?',
+            a: 'From Aleppo. My lord Nur al-Din ordered it there, years before the city was ours, and said it would stand in Al-Aqsa. He died in 1174 without seeing it. Thirteen years later I sent for it and set it beside the prayer niche. It stood there for almost eight hundred years, until the fire of 1969. The one before you was rebuilt by hand and installed in 2007.' },
+        ],
+      },
       lines: [
         'It is Friday, the twenty-seventh of Rajab. The year you call 1187.',
         'I am Yusuf, son of Ayyub. You know me as Salah al-Din.',
@@ -273,6 +289,81 @@
 
     // Photo captions per stop, in the same order as data/photos.js.
     photos: {
+      damascus: ["Damascus Gate in a hand-coloured print, with a flock of sheep passing in front.", "The gate today, seen from the plaza."],
+      kaak: ["A bread seller in the Old City in the 1930s.", "A ka'ak cart in the Old City, stacked with sesame rings.", "Jerusalem ka'ak: long sesame rings, baked in a wood oven."],
+      qattanin: ["Inside Souq al-Qattanin, the covered Cotton Merchants' Market.", "Bab al-Qattanin, the green-doored gate where the market meets Al-Aqsa."],
+      qibli: ["Nur al-Din's pulpit beside the prayer niche, photographed before the fire of 1969.", "Al-Qibli Mosque and its grey dome.", "Under the dome today. The rebuilt pulpit stands at the lower right."],
+      dome: ["The Dome of the Rock across the platform, in the 1940s.", "The Dome of the Rock today, from the south-east."],
+      sabil: ["Sabil Qaitbay in one of the earliest photographs of it.", "The fountain today, with its carved stone dome."],
+      jaffa: ["Jaffa Gate in the first years of the 1900s, with stalls and a carriage outside.", "Jaffa Gate and the city wall today."],
+      citadel: ["The great tower of the Citadel above the moat, in the first half of the 1900s.", "The inner courtyard of the Citadel today."],
+      cqroad: ["Shop fronts along Christian Quarter Road."],
+      sepulchre: ["The façade of the Church of the Holy Sepulchre, photographed by Bonfils in 1867.", "The same façade and courtyard today."],
+      hummus: ["Hummus as it is served in the Old City: fava beans, parsley, olive oil.", "A full table under an Old City stone vault."],
+      muristan: ["The Muristan in ruins, with the domes of the Holy Sepulchre behind.", "Muristan Square today, with its fountain."],
+      via: ["The Ecce Homo Arch on Via Dolorosa in 1864.", "The same arch today."],
+    },
+
+    // "Ask the guide" chat. The offline answers are shown when the AI service cannot be reached.
+    guide: {
+      fab: 'Ask the guide',
+      title: 'Ask the guide',
+      intro: 'Ask me anything about your walk. I can also add a food stop, skip a stop, or shorten the route.',
+      placeholder: 'Type your question…',
+      send: 'Send',
+      close: 'Close',
+      thinking: 'Thinking…',
+      dontKnow: "I don't know that yet. It is not in my notes, so please ask a local nearby.",
+      offlineNote: 'The guide is offline right now. Here are some things visitors often ask:',
+      suggest: [
+        'Is this place open?',
+        'Where can I pray?',
+        'Something for my kids nearby?',
+        'Tell me more about this arch',
+        "I'm hungry",
+        "I'm running late",
+      ],
+      did: {
+        added: 'Added to your walk: {name}',
+        skipped: 'Skipped: {name}',
+        shortened: 'Walk shortened. You arrive at {t}.',
+      },
+      offline: {
+        open: {
+          q: 'Is this place open?',
+          a: "I don't know that yet. Opening hours are not in my notes, so please ask a shopkeeper nearby before you count on it.",
+        },
+        pray: {
+          q: 'Where can I pray?',
+          a: {
+            family: 'Al-Qibli Mosque, inside Al-Aqsa, is on your walk, and the walk ends there before Asr. For other prayer places I don\'t know that yet, so please ask a local.',
+            european: "I don't know that yet. Places to pray along your walk are not in my notes, so please ask a local nearby.",
+          },
+        },
+        kids: {
+          q: 'Something for my kids nearby?',
+          a: {
+            family: "Two stops on your walk suit children: the ka'ak stop is kid-friendly, and Sabil Qaitbay is a carved fountain the kids can find on their own.",
+            european: "I don't know that yet. Nothing on your walk is marked for children in my notes, so please ask a local nearby.",
+          },
+        },
+        hungry: {
+          q: "I'm hungry",
+          ok: {
+            family: 'I have added the juice stand on Al-Wad Street, about 3 minutes, just before the cotton market. You now reach the last stop at {t}.',
+            european: 'I have added the knafeh shop at the start of Khan al-Zeit, about 10 minutes. You are now back at Jaffa Gate at {t}.',
+          },
+          fail: 'There is no extra food place ahead of you in my notes. The food stops already on your walk are marked on the map.',
+        },
+        late: {
+          q: "I'm running late",
+          ok: {
+            family: 'I have shortened your walk: the fountain is dropped and the Dome of the Rock is a shorter visit. You reach Al-Qibli at {t}, before Asr.',
+            european: 'I have shortened your walk by dropping the optional stops ahead. You are back at Jaffa Gate at {t}.',
+          },
+          fail: 'Your walk is already as short as I can make it. Every stop left is one you asked for.',
+        },
+      },
     },
 
     end: {

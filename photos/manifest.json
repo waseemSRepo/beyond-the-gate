@@ -1,0 +1,352 @@
+{
+  "damascus": [
+    {
+      "file": "damascus-1.jpg",
+      "era": "then",
+      "year": "c. 1890–1900",
+      "author": "Unknown (Photochrom print, Library of Congress)",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Damascus_Gate,_Jerusalem,_Holy_Land-LCCN2002725014.jpg",
+      "description": "Hand-coloured photochrom print of the exterior of Damascus Gate with a flock of sheep passing in front.",
+      "width": 640,
+      "height": 479,
+      "bytes": 89566
+    },
+    {
+      "file": "damascus-2.jpg",
+      "era": "now",
+      "year": "2013",
+      "author": "Radosław Botev",
+      "license": "CC BY 3.0 pl",
+      "source": "https://commons.wikimedia.org/wiki/File:Damascus_Gate_(1).jpg",
+      "description": "The exterior of Damascus Gate seen from the plaza in front of it, with people walking in and out.",
+      "width": 640,
+      "height": 480,
+      "bytes": 70068
+    }
+  ],
+  "kaak": [
+    {
+      "file": "kaak-1.jpg",
+      "era": "then",
+      "year": "c. 1934–1939",
+      "author": "Matson Collection",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Old_City_bread_seller_LOC_matpc.17142.jpg",
+      "description": "A bread seller in the Old City of Jerusalem handing a customer a loaf from stacks of bread on wooden crates (flat loaves, not sesame ka'ak).",
+      "width": 640,
+      "height": 471,
+      "bytes": 52444
+    },
+    {
+      "file": "kaak-2.jpg",
+      "era": "now",
+      "year": "2021",
+      "author": "PaddyMacConghaile",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Palestinian_Man_with_Jerusalem_Ka%27ek.png",
+      "description": "A street vendor in Jerusalem's Old City beside a cart stacked with oblong sesame ka'ak rings.",
+      "width": 640,
+      "height": 480,
+      "bytes": 74292
+    },
+    {
+      "file": "kaak-3.jpg",
+      "era": "now",
+      "year": "2007",
+      "author": "Dainis Matisons",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerusalem_by_Dainis_Matisons_(3292245587).jpg",
+      "description": "Close-up of a pile of oblong sesame-covered ka'ak bread rings in Jerusalem.",
+      "width": 640,
+      "height": 458,
+      "bytes": 86840
+    }
+  ],
+  "qattanin": [
+    {
+      "file": "qattanin-1.jpg",
+      "era": "now",
+      "year": "2025",
+      "author": "Shlomo Roded (PikiWiki Israel)",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:140819_jerusalem_-_cotton_sellers_market_PikiWiki_Israel.jpg",
+      "description": "The vaulted, stone-paved interior of Souq al-Qattanin (Cotton Merchants' Market) lined with stalls.",
+      "width": 640,
+      "height": 480,
+      "bytes": 85029
+    },
+    {
+      "file": "qattanin-2.jpg",
+      "era": "now",
+      "year": "2019",
+      "author": "Shaula Haitner (PikiWiki Israel)",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_54127_the_cotton_sellers_gate.jpg",
+      "description": "Bab al-Qattanin (Cotton Merchants' Gate) with its green doors open, looking from the Haram side into the covered market.",
+      "width": 640,
+      "height": 426,
+      "bytes": 73202
+    }
+  ],
+  "qibli": [
+    {
+      "file": "qibli-1.jpg",
+      "era": "then",
+      "year": "c. 1934–1939",
+      "author": "Matson Collection",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:El_Aksa_(i.e.,_al-Aqsa)_Mosque._Cedar_pulpit_%26_mihrab_LOC_matpc.03246.jpg",
+      "description": "The carved cedar minbar of Nur al-Din (Saladin's minbar) beside the mihrab inside Al-Aqsa Mosque, photographed before it was destroyed by fire in 1969.",
+      "width": 640,
+      "height": 464,
+      "bytes": 75710
+    },
+    {
+      "file": "qibli-2.jpg",
+      "era": "now",
+      "year": "2013",
+      "author": "Godot13",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerusalem-2013-Al-Aqsa_Mosque_04.jpg",
+      "description": "Exterior of Al-Aqsa (Al-Qibli) Mosque showing its grey lead dome and stone façade.",
+      "width": 640,
+      "height": 407,
+      "bytes": 55232
+    },
+    {
+      "file": "qibli-3.jpg",
+      "era": "now",
+      "year": "2018",
+      "author": "Virtutepetens",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Al-Aqsa_Mosque_2018.jpg",
+      "description": "Interior of Al-Aqsa Mosque beneath the dome, with gilded mosaics, stained-glass windows, the mihrab and part of the reconstructed minbar at lower right.",
+      "width": 640,
+      "height": 434,
+      "bytes": 70393
+    }
+  ],
+  "dome": [
+    {
+      "file": "dome-1.jpg",
+      "era": "then",
+      "year": "c. 1940–1946",
+      "author": "Matson Collection",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Exteriors,_Dome_of_the_Rock_LOC_matpc.12562.jpg",
+      "description": "The Dome of the Rock seen across the Haram platform, framed by a bare tree and an arcade.",
+      "width": 640,
+      "height": 488,
+      "bytes": 80301
+    },
+    {
+      "file": "dome-2.jpg",
+      "era": "now",
+      "year": "2013",
+      "author": "Godot13",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerusalem-2013(2)-Temple_Mount-Dome_of_the_Rock_(SE_exposure).jpg",
+      "description": "The Dome of the Rock with its gilded dome and tiled octagonal walls, seen from the south-east.",
+      "width": 640,
+      "height": 462,
+      "bytes": 55145
+    }
+  ],
+  "sabil": [
+    {
+      "file": "sabil-1.jpg",
+      "era": "then",
+      "year": "c. 1860",
+      "author": "Unknown (Library of Congress)",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Fountain_of_Kait_Bey_LCCN92500642.jpg",
+      "description": "Albumen print of the Sabil (fountain) of Qaitbay with its carved stone dome on the Haram al-Sharif.",
+      "width": 640,
+      "height": 496,
+      "bytes": 75017
+    },
+    {
+      "file": "sabil-2.jpg",
+      "era": "now",
+      "year": "2010",
+      "author": "Ana Paula Hirama",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerusalem-Temple_Mount-Fountain_of_Qayt_Bay_(5172531160).jpg",
+      "description": "The Sabil of Qaitbay with its carved stone dome, with a minaret and madrasa buildings on the western edge of the Haram behind it.",
+      "width": 640,
+      "height": 426,
+      "bytes": 69949
+    }
+  ],
+  "jaffa": [
+    {
+      "file": "jaffa-1.jpg",
+      "era": "then",
+      "year": "c. 1901–1907",
+      "author": "American Colony Photo Dept.",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerusalem_Jaffa_Gate-19th-buildings.jpg",
+      "description": "Jaffa Gate seen from outside the walls, with market stalls, pedestrians and a horse-drawn carriage in front.",
+      "width": 640,
+      "height": 514,
+      "bytes": 78868
+    },
+    {
+      "file": "jaffa-2.jpg",
+      "era": "now",
+      "year": "2024",
+      "author": "Bukvoed",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerusalem-Jaffa-Gate-RIH-0618.jpg",
+      "description": "The exterior of Jaffa Gate and the adjoining Old City wall on a clear day.",
+      "width": 640,
+      "height": 480,
+      "bytes": 71349
+    }
+  ],
+  "citadel": [
+    {
+      "file": "citadel-1.jpg",
+      "era": "then",
+      "year": "c. 1898–1946",
+      "author": "Matson Collection",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Citadel_and_Tower_of_David_LOC_matpc.08553.jpg",
+      "description": "The main tower of the Citadel (Tower of David) rising above the moat wall, with pedestrians on the road below.",
+      "width": 640,
+      "height": 471,
+      "bytes": 62519
+    },
+    {
+      "file": "citadel-2.jpg",
+      "era": "now",
+      "year": "2023",
+      "author": "Bukvoed",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerusalem-Tower-of-David-V2-348.jpg",
+      "description": "The inner courtyard of the Jerusalem Citadel (Tower of David) with its walls, arches and minaret.",
+      "width": 640,
+      "height": 426,
+      "bytes": 59681
+    }
+  ],
+  "cqroad": [
+    {
+      "file": "cqroad-1.jpg",
+      "era": "now",
+      "year": "2012",
+      "author": "Jorge Láscar",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Colourful_bazaar_at_Old_Jerusalem_(10805515246).jpg",
+      "description": "Shops displaying textiles, clothing and souvenirs along the stone-paved Christian Quarter Road in the Old City.",
+      "width": 640,
+      "height": 425,
+      "bytes": 77174
+    }
+  ],
+  "sepulchre": [
+    {
+      "file": "sepulchre-1.jpg",
+      "era": "then",
+      "year": "1867",
+      "author": "Maison Bonfils",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Fac%CC%A8ade_du_St._S%C3%A9pulchre_-_Bonfils._LCCN2004669839.jpg",
+      "description": "The façade, double portal, dome and bell tower of the Church of the Holy Sepulchre seen across its courtyard (cropped from the original print).",
+      "width": 640,
+      "height": 657,
+      "bytes": 78196
+    },
+    {
+      "file": "sepulchre-2.jpg",
+      "era": "now",
+      "year": "2013",
+      "author": "Radosław Botev",
+      "license": "CC BY 3.0 pl",
+      "source": "https://commons.wikimedia.org/wiki/File:Holy_Sepulchre_parvis_-_Facade_of_the_Holy_Sepulchre_2013.jpg",
+      "description": "The façade and bell tower of the Church of the Holy Sepulchre with visitors in the courtyard.",
+      "width": 640,
+      "height": 480,
+      "bytes": 84244
+    }
+  ],
+  "hummus": [
+    {
+      "file": "hummus-1.jpg",
+      "era": "now",
+      "year": "2026",
+      "author": "Shlomo Roded (PikiWiki Israel)",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:148360_jerusalem_-_the_old_city_PikiWiki_Israel.jpg",
+      "description": "A plate of hummus topped with fava beans, parsley and olive oil at the Abu Shukri restaurant in the Old City.",
+      "width": 640,
+      "height": 480,
+      "bytes": 88831
+    },
+    {
+      "file": "hummus-2.jpg",
+      "era": "now",
+      "year": "2026",
+      "author": "Shlomo Roded (PikiWiki Israel)",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:150006_jerusalem_-_old_city_abu_shukri_hummus_PikiWiki_Israel.jpg",
+      "description": "A table set with hummus, falafel, pickles and pita inside the stone-vaulted Abu Shukri restaurant in the Old City.",
+      "width": 640,
+      "height": 480,
+      "bytes": 76671
+    }
+  ],
+  "muristan": [
+    {
+      "file": "muristan-1.jpg",
+      "era": "then",
+      "year": "c. 1870",
+      "author": "Félix Bonfils",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Hospice_of_the_Knights_of_St._John,_Church_of_the_Holy_Sepulchre)_-_Bonfils_LCCN92500626.jpg",
+      "description": "The ruins of the Hospice of the Knights of St John (the Muristan) with the domes of the Church of the Holy Sepulchre and a minaret behind.",
+      "width": 640,
+      "height": 515,
+      "bytes": 78859
+    },
+    {
+      "file": "muristan-3.jpg",
+      "era": "now",
+      "year": "2022",
+      "author": "Queye Imagery",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Muristan_Square.jpg",
+      "description": "Muristan Square with its central stone fountain, café tables and surrounding shops.",
+      "width": 640,
+      "height": 360,
+      "bytes": 67683
+    }
+  ],
+  "via": [
+    {
+      "file": "via-1.jpg",
+      "era": "then",
+      "year": "1864",
+      "author": "James McDonald",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Ecce_Homo_arch_in_1864.jpg",
+      "description": "The Ecce Homo Arch on the Via Dolorosa with its smaller side arch, photographed during construction work beside it.",
+      "width": 640,
+      "height": 528,
+      "bytes": 85593
+    },
+    {
+      "file": "via-2.jpg",
+      "era": "now",
+      "year": "2011",
+      "author": "Avishai Teicher (PikiWiki Israel)",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_13500_quot;Ecce_Homoquot;_arch_in_Via_Dolorosa_old.jpg",
+      "description": "The Ecce Homo Arch spanning the Via Dolorosa beside the Ecce Homo Convent, with shops and passers-by below.",
+      "width": 640,
+      "height": 480,
+      "bytes": 71739
+    }
+  ]
+}
