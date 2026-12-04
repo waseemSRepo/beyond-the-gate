@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ما وراء الباب</title>
+
+<!-- Languages. One file per language; add a new language by adding its file here. The first one is the default. -->
+<script src="lang/ar.js"></script>
+<script src="lang/en.js"></script>
+
+<!-- Map library (local copy), route geometry and photo list -->
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data/geo.js"></script>
+<script src="data/photos.js"></script>
+
+<style>
+  :root {
+    --bg: #14110d;
+    --stone: #f4ecdd;
+    --stone-2: #e9dcc3;
+    --ink: #2a2118;
+    --muted: #7b6a55;
+    --gold: #b8862f;
+    --gold-soft: #f1dfb4;
+    --green: #2f6b4f;
+    --red: #a8432f;
+    --blue: #2f6fd6;
+    --line: #d9c9aa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 50% 0%, #2b2217 0%, var(--bg) 60%);
+    color: var(--stone);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 48px;
+    overflow: hidden;
+  }
+  button { font-family: inherit; }
+  /* Mirrored in right-to-left languages (directional icons only) */
+  [dir="rtl"] .flip { display: inline-block; transform: scaleX(-1); }
+
+  /* Stage caption (for the audience) */
+  .caption { width: 300px; }
+  .caption .brand { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .caption .alt { font-size: 24px; margin-top: 4px; color: var(--stone); }
+  [dir="rtl"] .caption .brand { font-size: 26px; letter-spacing: 0; }
+  [dir="rtl"] .caption .alt { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: #b9a98f; }
+  .caption h1 { font-size: 30px; line-height: 1.25; margin-top: 36px; font-weight: 650; }
+  .caption p { margin-top: 12px; color: #b9a98f; font-size: 16px; line-height: 1.6; }
+  .dots { display: flex; gap: 6px; margin-top: 36px; }
+  .dots button { width: 19px; height: 6px; border-radius: 3px; border: 0; background: #4a3d2c; cursor: pointer; }
+  .dots button.on { background: var(--gold); }
+  .hint { margin-top: 14px; font-size: 12px; color: #6f604b; }
+  @media (max-width: 860px) { .caption { display: none; } }
+
+  /* Phone */
+  .phone {
+    height: min(94vh, 844px); aspect-ratio: 390 / 844;
+    background: var(--stone); color: var(--ink);
+    border-radius: 44px; border: 10px solid #000;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 2px #3a2f22;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .status { display: flex; justify-content: space-between; padding: 12px 26px 4px; font-size: 13px; font-weight: 600; }
+  .appbar { display: flex; align-items: center; justify-content: space-between; padding: 4px 20px 8px; border-bottom: 1px solid var(--line); }
+  .appbar .brand { font-size: 14px; font-weight: 700; color: var(--gold); }
+  .lang { display: flex; background: var(--stone-2); border-radius: 999px; padding: 3px; gap: 2px; }
+  .lang button { border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+  .lang button.on { background: var(--ink); color: var(--stone); }
+  .body { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+  .screen { flex: 1; overflow-y: auto; padding: 14px 20px 16px; display: flex; flex-direction: column; animation: in .35s ease; }
+  .screen::-webkit-scrollbar { display: none; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .foot { padding: 12px 20px 22px; }
+
+  .btn {
+    display: block; width: 100%; padding: 15px; border: 0; border-radius: 14px;
+    background: var(--ink); color: var(--stone); font-size: 16px; font-weight: 650; cursor: pointer;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; }
+  .btn .ic { margin-inline-end: 8px; }
+  .btn.gold { background: var(--gold); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 10px 10px 0; }
+  .btn.late { background: var(--red); }
+
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  [dir="rtl"] .eyebrow { letter-spacing: 0; font-size: 13.5px; }
+  h2 { font-size: 26px; line-height: 1.2; margin-top: 6px; }
+  [dir="rtl"] h2 { line-height: 1.35; }
+  .sub { color: var(--muted); font-size: 15px; margin-top: 8px; line-height: 1.5; }
+
+  /* Gate scene */
+  .gate { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .arch { margin: 10px auto 18px; width: 210px; }
+  .deadline {
+    display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 650;
+  }
+  .deadline i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .persona { margin-top: 14px; background: var(--stone-2); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.55; color: #4b3d2c; }
+
+  /* Questions */
+  .q { margin-top: 20px; }
+  .q h3 { font-size: 16px; }
+  .q small { color: var(--muted); font-weight: 400; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff;
+    font-size: 14px; cursor: pointer; user-select: none; transition: all .15s;
+  }
+  .chip.on { background: var(--ink); color: var(--stone); border-color: var(--ink); }
+  .chip.sm { padding: 6px 11px; font-size: 12.5px; }
+
+  /* Timeline */
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .pill { background: var(--stone-2); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 600; color: #4b3d2c; }
+  .pill.ok { background: #d8eadf; color: var(--green); }
+  .pill.warn { background: #f3d9d2; color: var(--red); }
+  .tl { margin-top: 16px; position: relative; padding-inline-start: 4px; }
+  .stop { display: grid; grid-template-columns: 46px 18px 1fr; gap: 8px; padding-bottom: 14px; position: relative; }
+  .stop .t { font-size: 12.5px; color: var(--muted); font-weight: 650; padding-top: 2px; text-align: end; }
+  .stop .dot { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--gold); background: var(--stone); margin: 3px auto 0; z-index: 1; }
+  .stop.food .dot { border-color: var(--green); background: var(--green); }
+  .stop.goal .dot { background: var(--gold); }
+  .stop::before { content: ""; position: absolute; inset-inline-start: 62px; top: 14px; bottom: -4px; width: 2px; background: var(--line); }
+  .stop:last-child::before { display: none; }
+  .stop b { font-size: 15px; display: block; }
+  .stop span { font-size: 12.5px; color: var(--muted); line-height: 1.45; display: block; margin-top: 2px; }
+  .stop .voice { color: var(--gold); font-weight: 650; }
+  .stop.food .voice { color: var(--green); }
+
+  /* Map */
+  .mapwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .mapbox { flex: 1; min-height: 0; position: relative; }
+  #map { position: absolute; inset: 0; background: #e8e0d0; font-family: inherit; }
+  .maptop { position: absolute; top: 10px; inset-inline: 10px 54px; z-index: 500; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; pointer-events: none; }
+  .mode { background: rgba(42,33,24,.88); color: var(--stone); border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 600; }
+  .mode.live { background: var(--blue); color: #fff; }
+  .banner { background: #fff; border-radius: 12px; padding: 9px 11px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 2px 10px rgba(0,0,0,.18); border-inline-start: 4px solid var(--red); }
+  .banner.ok { border-color: var(--green); }
+  .banner b { display: block; font-size: 14px; }
+  .banner .meta { margin-top: 6px; gap: 5px; }
+  .banner .pill { font-size: 11px; padding: 3px 8px; }
+  .navpanel { padding: 12px 20px 0; border-top: 1px solid var(--line); }
+  .navpanel .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .navpanel .left { font-size: 12.5px; font-weight: 700; color: var(--green); white-space: nowrap; }
+  .navpanel b { display: block; font-size: 17px; margin-top: 2px; }
+  .navpanel p { font-size: 14.5px; line-height: 1.5; margin-top: 6px; color: #3d3124; min-height: 66px; }
+  .navpanel small { color: var(--muted); font-size: 11.5px; }
+  .mapwrap + .foot { padding-top: 8px; }
+
+  .leaflet-container a { color: var(--muted); }
+  .leaflet-control-attribution { font-size: 9.5px !important; }
+  .leaflet-bar a { color: var(--ink) !important; }
+  .mk { width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #fff; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45);
+        display: grid; place-items: center; font-size: 13px; font-weight: 750; position: relative; font-family: -apple-system, Arial, sans-serif; }
+  .mk.food { border-radius: 8px; background: var(--green); }
+  .mk.food i { position: absolute; top: -9px; right: -9px; font-style: normal; font-size: 11px; background: #fff; border-radius: 50%; width: 17px; height: 17px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .mk.done { background: #a89a84; }
+  .mk.next { outline: 3px solid rgba(184,134,47,.35); }
+  .mk.food.next { outline-color: rgba(47,107,79,.35); }
+  .mk.cut { background: #cfc4b0; color: #fff; opacity: .8; text-decoration: line-through; }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(47,111,214,.5); animation: ping 1.6s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 14px rgba(47,111,214,0); } 100% { box-shadow: 0 0 0 0 rgba(47,111,214,0); } }
+  .leaflet-tooltip.lbl { font-family: inherit; font-size: 11.5px; font-weight: 650; color: var(--ink); border: 0; border-radius: 8px; padding: 3px 7px; box-shadow: 0 1px 5px rgba(0,0,0,.3); }
+  .leaflet-tooltip.lbl.me-lbl { background: var(--blue); color: #fff; }
+  .leaflet-tooltip.lbl::before { display: none; }
+
+  /* Story card (opens over the map when a stop is reached) */
+  .cardlayer { position: absolute; inset: 0; background: var(--stone); display: flex; flex-direction: column; z-index: 1100; animation: up .35s ease; }
+  .gal { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; flex: none; }
+  .gal::-webkit-scrollbar { display: none; }
+  .gal figure { flex: 0 0 88%; scroll-snap-align: start; }
+  .gal figure:only-child { flex-basis: 100%; }
+  .gal .ph { position: relative; border-radius: 14px; overflow: hidden; background: var(--stone-2); }
+  .gal img { display: block; width: 100%; height: 172px; object-fit: cover; }
+  .gal .era { position: absolute; top: 8px; inset-inline-start: 8px; background: rgba(42,33,24,.85); color: var(--stone); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .gal .era.then { background: rgba(241,223,180,.95); color: #5a4010; }
+  .gal figcaption { font-size: 12px; line-height: 1.4; color: #4b3d2c; margin-top: 6px; }
+  .gal figcaption small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 1px; }
+  .gal figcaption a { color: inherit; }
+  .galdots { display: flex; justify-content: center; gap: 5px; margin: 8px 0 12px; flex: none; }
+  .galdots button { width: 6px; height: 6px; border-radius: 50%; border: 0; padding: 0; background: var(--line); cursor: pointer; }
+  .galdots button.on { background: var(--gold); }
+  .gal + .eyebrow { margin-top: 12px; }
+
+  /* Story */
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-top: 14px; }
+  .who { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--stone-2); display: grid; place-items: center; font-size: 22px; flex: none; }
+  .who b { display: block; font-size: 15px; }
+  .who span { font-size: 12.5px; color: var(--muted); }
+  .play { margin-inline-start: auto; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink); color: var(--stone); font-size: 16px; cursor: pointer; flex: none; }
+  .text { margin-top: 12px; font-size: 14.5px; line-height: 1.65; color: #3d3124; }
+  .look { margin-top: 12px; background: var(--gold-soft); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; }
+  .look b { color: #7a5613; }
+  .rev { margin-top: 10px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .novoice { margin-top: 8px; font-size: 11.5px; color: var(--red); }
+
+  /* Salah al-Din */
+  .hero {
+    margin: 12px -20px 0; padding: 20px 20px 18px; color: var(--stone);
+    background: linear-gradient(170deg, #3a2a14 0%, #1d1710 100%); flex: 1 0 auto; display: flex; flex-direction: column;
+  }
+  .hero .name { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .hero .alt { font-size: 18px; color: var(--gold-soft); }
+  .hero .yr { font-size: 12.5px; color: #b9a98f; margin-top: 4px; }
+  .wave { display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; margin: 12px 0 6px; }
+  .wave i { width: 4px; height: 8px; border-radius: 2px; background: var(--gold); }
+  .wave.live i { animation: wv .9s ease-in-out infinite; }
+  .wave i:nth-child(3n) { animation-delay: .15s; } .wave i:nth-child(3n+1) { animation-delay: .35s; } .wave i:nth-child(4n) { animation-delay: .55s; }
+  @keyframes wv { 0%,100% { height: 8px; } 50% { height: 40px; } }
+  .lines { flex: 1; min-height: 120px; display: flex; flex-direction: column; justify-content: center; }
+  .lines p { font-size: 19px; line-height: 1.5; font-family: Georgia, "Times New Roman", serif; animation: in .5s ease; }
+  [dir="rtl"] .lines p { font-family: "Geeza Pro", "Noto Naskh Arabic", "Traditional Arabic", serif; font-size: 21px; line-height: 1.7; }
+  .lines p.idle { color: #b9a98f; font-size: 15px; font-family: inherit; text-align: center; }
+  .hero .look { background: rgba(241,223,180,.14); color: var(--stone); }
+  .hero .look b { color: var(--gold-soft); }
+  .hero .rev { color: #8f7f67; }
+  .hero .novoice { color: #e7a595; }
+  .bar { height: 3px; background: rgba(255,255,255,.14); border-radius: 2px; margin-top: 14px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 2px; transition: width .6s; }
+
+  /* Day pass sheet */
+  .sheet-wrap { position: absolute; inset: 0; background: rgba(20,17,13,.6); display: flex; align-items: flex-end; animation: fade .3s; z-index: 1200; }
+  @keyframes fade { from { opacity: 0; } }
+  .sheet { background: var(--stone); width: 100%; border-radius: 26px 26px 34px 34px; padding: 22px 20px 24px; animation: up .4s ease; }
+  @keyframes up { from { transform: translateY(100%); } }
+  .price { font-size: 34px; font-weight: 750; margin-top: 8px; }
+  .price small { font-size: 14px; color: var(--muted); font-weight: 500; margin-inline-start: 6px; }
+  .sheet ul { list-style: none; margin: 14px 0 18px; }
+  .sheet li { padding: 8px 0; font-size: 15px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+  .sheet li:last-child { border: 0; }
+  .toast { margin-top: 12px; background: #d8eadf; color: var(--green); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+
+  .end { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .end .big { font-size: 28px; font-weight: 700; line-height: 1.3; }
+  .end .alt { font-size: 26px; color: var(--gold); margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<aside class="caption">
+  <div class="brand" id="capBrand"></div>
+  <div class="alt" id="capAlt"></div>
+  <h1 id="capTitle"></h1>
+  <p id="capText"></p>
+  <div class="dots" id="dots"></div>
+  <div class="hint" id="hint"></div>
+</aside>
+
+<main class="phone">
+  <div class="status" dir="ltr"><span id="clock">1:00</span><span>●●● 5G ▮</span></div>
+  <header class="appbar">
+    <span class="brand" id="brand"></span>
+    <div class="lang" id="langSw" role="group"></div>
+  </header>
+  <div class="body">
+    <div class="screen" id="screen"></div>
+    <div class="mapwrap" id="mapwrap" hidden>
+      <div class="mapbox">
+        <div id="map" dir="ltr"></div>
+        <div class="maptop" id="maptop"></div>
+      </div>
+      <div class="navpanel" id="navpanel"></div>
+    </div>
+    <div class="foot" id="foot"></div>
+    <div class="cardlayer" id="cardLayer" hidden>
+      <div class="screen" id="cardBody"></div>
+      <div class="foot" id="cardFoot"></div>
+    </div>
+  </div>
+  <div id="overlay"></div>
+</main>
+
+<script>
+/* ------------------------------------------------------------- languages
+   All visible text lives in lang/<code>.js. Nothing below contains wording. */
+
+const LANGS = window.BTG_LANGS || {};
+const DEFAULT_LANG = Object.keys(LANGS)[0];
+const params = new URLSearchParams(location.search);
+let lang = [params.get('lang'), (() => { try { return localStorage.getItem('btg.lang'); } catch (e) { return null; } })(), DEFAULT_LANG]
+  .find(c => c && LANGS[c]);
+
+function lookup(code, key) {
+  return key.split('.').reduce((o, k) => (o == null ? o : o[k]), LANGS[code] && LANGS[code].strings);
+}
+function t(key, vars) {
+  let v = lookup(lang, key);
+  if (v == null) v = lookup('en', key);
+  if (v == null) return key;
+  if (typeof v === 'string' && vars) v = v.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+  return v;
+}
+function setLang(code) {
+  lang = code;
+  try { localStorage.setItem('btg.lang', code); } catch (e) {}
+  render();
+}
+const isRtl = () => LANGS[lang].dir === 'rtl';
+
+/* ------------------------------------------------------------------ data */
+
+const FAMILY   = { id: 'family',   clock: '1:00',  answers: { time: 't90',  who: 'family', care: ['islamic', 'food'] } };
+const EUROPEAN = { id: 'european', clock: '11:00', answers: { time: 't180', who: 'solo',   care: ['christian', 'history'] } };
+
+const QUESTIONS = [
+  { key: 'time', opts: ['t45', 't90', 't180', 'half'] },
+  { key: 'who',  opts: ['solo', 'partner', 'family', 'friends', 'elders'] },
+  { key: 'care', multi: true, opts: ['islamic', 'christian', 'jewish', 'history', 'markets', 'food'] },
+];
+
+const WALK_FAMILY = [
+  { id: 'damascus', t: '1:00' },
+  { id: 'kaak',     t: '1:12', food: true },
+  { id: 'qattanin', t: '1:25' },
+  { id: 'qibli',    t: '1:40', character: true },
+  { id: 'dome',     t: '1:55' },
+  { id: 'sabil',    t: '2:08', cuttable: true },
+  { id: 'asr',      t: '2:20', goal: true },
+];
+// What the family's walk becomes after "running late": the fountain is dropped
+const WALK_FAMILY_SHORT = [
+  WALK_FAMILY[0], WALK_FAMILY[1], WALK_FAMILY[2], WALK_FAMILY[3],
+  { id: 'domeShort', t: '2:06' },
+  { id: 'asrLate',   t: '2:18', goal: true },
+];
+
+const WALK_EUROPEAN = [
+  { id: 'jaffa',     t: '11:00' },
+  { id: 'citadel',   t: '11:15', character: true },
+  { id: 'cqroad',    t: '11:45' },
+  { id: 'sepulchre', t: '12:00', character: true },
+  { id: 'hummus',    t: '12:50', food: true },
+  { id: 'muristan',  t: '1:25' },
+  { id: 'via',       t: '1:40' },
+  { id: 'back',      t: '2:00', goal: true },
+];
+
+// Some stops are the same place under another name (same photos, same spot on the map)
+const PLACE = { domeShort: 'dome', asr: 'qibli', asrLate: 'qibli', back: 'jaffa' };
+const place = id => PLACE[id] || id;
+
+/* --------------------------------------------------------------- helpers */
+
+const $ = id => document.getElementById(id);
+const screen = $('screen'), foot = $('foot'), overlay = $('overlay');
+const mapwrap = $('mapwrap'), cardLayer = $('cardLayer'), cardBody = $('cardBody'), cardFoot = $('cardFoot');
+let scene = 0, hasPass = false, storyToken = 0;
+let st = {};                    // per-scene state, reset when the scene changes
+const picked = {};              // chip selections per persona, kept across language switches
+
+function summary(p) {
+  const a = p.answers;
+  return [t('questions.opts.' + a.time), t('questions.opts.' + a.who), a.care.map(c => t('questions.opts.' + c)).join(' · ')];
+}
+
+function timeline(stops) {
+  return '<div class="tl">' + stops.map(s => {
+    const voice = t(`stops.${s.id}.voice`);
+    const icon = s.food ? '🥯 ' : s.character ? '🎭 ' : '🎙 ';
+    return `<div class="stop ${s.food ? 'food' : ''} ${s.goal ? 'goal' : ''}"><div class="t" dir="ltr">${s.t}</div><div class="dot"></div><div>
+      <b>${t(`stops.${s.id}.name`)}</b>
+      ${voice ? `<span class="voice">${icon}${voice}</span>` : ''}
+      <span>${t(`stops.${s.id}.note`)}</span></div></div>`;
+  }).join('') + '</div>';
+}
+
+function button(label, cls, fn, icon, flip, target) {
+  const b = document.createElement('button');
+  b.className = 'btn ' + (cls || '');
+  b.innerHTML = (icon ? `<span class="ic ${flip ? 'flip' : ''}">${icon}</span>` : '') + label;
+  b.onclick = fn;
+  (target || foot).appendChild(b); return b;
+}
+
+/* ------------------------------------------------------------ read aloud */
+
+function pickVoice() {
+  if (!window.speechSynthesis) return null;
+  const L = LANGS[lang], voices = speechSynthesis.getVoices();
+  const match = voices.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(L.speech));
+  return (L.voices || []).map(n => match.find(v => v.name.includes(n))).find(Boolean) || match[0] || null;
+}
+if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; }
+
+function stopSpeech() { storyToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// Speaks one line in the selected language; calls done() when finished.
+// With no voice for that language the line is shown silently for a reading-length pause.
+function speak(text, opts, done) {
+  const token = storyToken; let finished = false;
+  const finish = () => { if (!finished && token === storyToken) { finished = true; done && done(); } };
+  const voice = pickVoice();
+  if (!voice) { setTimeout(finish, text.length * 60 + 1000); return false; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice; u.lang = voice.lang;
+  u.rate = opts.rate || 0.92; u.pitch = opts.pitch || 0.8;
+  u.onend = finish; u.onerror = finish;
+  speechSynthesis.speak(u);
+  setTimeout(finish, text.length * 110 + 4000);   // safety net if the browser never reports the end
+  return true;
+}
+function plain(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); }
+function noVoiceNote(el) { if (el && !el.querySelector('.novoice')) el.insertAdjacentHTML('beforeend', `<div class="novoice">${t('meta.noVoice')}</div>`); }
+
+/* ------------------------------------------------- scenes without a map */
+
+function gateScene(p) {
+  return () => {
+    const P = 'personas.' + p.id;
+    screen.innerHTML = `
+      <div class="gate">
+        <svg class="arch" viewBox="0 0 210 190" fill="none">
+          <path d="M5 190V60h20V40h14v20h18V40h14v20h68V40h14v20h18V40h14v20h20v130" fill="#e3d3b4" stroke="#b79f74" stroke-width="2"/>
+          <path d="M70 190v-62c0-30 35-48 35-48s35 18 35 48v62z" fill="#3a2a14"/>
+          <path d="M62 190v-64c0-36 43-56 43-56s43 20 43 56v64" stroke="#b8862f" stroke-width="3"/>
+          <circle cx="105" cy="150" r="5" fill="#f1dfb4"/><path d="M99 190v-28a6 6 0 0 1 12 0v28z" fill="#f1dfb4"/>
+        </svg>
+        <div class="eyebrow">${t('gate.eyebrow')}</div>
+        <h2>${t(P + '.gate')}</h2>
+        <div class="sub" style="margin-top:2px">${t(P + '.gateAlt')}</div>
+        <div class="deadline" style="margin-top:12px"><i></i>${t(P + '.deadline')}</div>
+        <div class="persona">${t(P + '.about')}</div>
+      </div>`;
+    button(t('gate.cta'), '', () => go(scene + 1));
+  };
+}
+
+function questionScene(p) {
+  return () => {
+    const sel = picked[p.id] = picked[p.id] || { time: [p.answers.time], who: [p.answers.who], care: [...p.answers.care] };
+    const draw = () => {
+      screen.innerHTML = `
+        <div class="eyebrow">${t('questions.eyebrow')}</div>
+        <h2>${t('questions.title')}</h2>
+        ${QUESTIONS.map(q => {
+          const note = lookup(lang, `questions.${q.key}.note`);
+          return `<div class="q"><h3>${t(`questions.${q.key}.title`)} ${note ? `<small>· ${note}</small>` : ''}</h3>
+          <div class="chips">${q.opts.map(o =>
+            `<div class="chip ${sel[q.key].includes(o) ? 'on' : ''}" data-q="${q.key}" data-o="${o}">${t('questions.opts.' + o)}</div>`).join('')}</div></div>`;
+        }).join('')}`;
+      screen.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+        const q = QUESTIONS.find(x => x.key === c.dataset.q), o = c.dataset.o;
+        if (!q.multi) sel[q.key] = [o];
+        else sel[q.key] = sel[q.key].includes(o) ? sel[q.key].filter(x => x !== o) : [...sel[q.key], o];
+        draw();
+      });
+    };
+    draw();
+    button(t('questions.cta'), '', () => go(scene + 1));
+  };
+}
+
+function planScene(p, stops) {
+  return () => {
+    const P = 'plan.' + p.id;
+    screen.innerHTML = `
+      <div class="eyebrow">${t('plan.eyebrow', { gate: t(`personas.${p.id}.gate`) })}</div>
+      <h2>${t(P + '.headline')}</h2>
+      <div class="meta">${summary(p).map(s => `<span class="pill">${s}</span>`).join('')}<span class="pill ok">${t(P + '.pill')}</span></div>
+      ${timeline(stops)}`;
+    button(t(P + '.cta'), '', () => go(scene + 1));
+  };
+}
+
+function endScene() {
+  $('clock').textContent = '2:00';
+  const n = WALK_EUROPEAN.filter(a => WALK_FAMILY.some(b => b.id === a.id)).length;
+  screen.innerHTML = `
+    <div class="end">
+      <div class="alt">${t('end.alt')}</div>
+      <div class="big">${t('end.big', { n })}</div>
+      <p class="sub" style="margin-top:14px">${t('end.sub')}</p>
+      <p class="sub" style="margin-top:26px;color:var(--ink);font-weight:650">${t('end.pitch')}</p>
+    </div>`;
+  button(t('end.restart'), 'ghost', () => go(0));
+}
+
+/* -------------------------------------------------------------- geometry */
+
+const GEO = window.BTG_GEO;
+const rad = d => d * Math.PI / 180;
+function dist(a, b) {            // metres between two [lat, lng] points
+  const x = rad(b[1] - a[1]) * Math.cos(rad(a[0])), y = rad(b[0] - a[0]);
+  return 6371000 * Math.hypot(x, y);
+}
+function lengthOf(c) { let d = 0; for (let i = 1; i < c.length; i++) d += dist(c[i - 1], c[i]); return d; }
+function along(c, f) {           // the point a fraction f of the way along a line
+  let target = lengthOf(c) * Math.max(0, Math.min(1, f));
+  for (let i = 1; i < c.length; i++) {
+    const d = dist(c[i - 1], c[i]);
+    if (target <= d && d > 0) { const k = target / d; return [c[i - 1][0] + (c[i][0] - c[i - 1][0]) * k, c[i - 1][1] + (c[i][1] - c[i - 1][1]) * k]; }
+    target -= d;
+  }
+  return c[c.length - 1];
+}
+function fractionAt(c, p) {      // how far along a line the point nearest to p is (0..1)
+  const total = lengthOf(c); let best = Infinity, bestD = 0, run = 0;
+  for (let i = 1; i < c.length; i++) {
+    const seg = dist(c[i - 1], c[i]);
+    for (let k = 0; k <= 4; k++) {
+      const q = [c[i - 1][0] + (c[i][0] - c[i - 1][0]) * k / 4, c[i - 1][1] + (c[i][1] - c[i - 1][1]) * k / 4];
+      const d = dist(p, q); if (d < best) { best = d; bestD = run + seg * k / 4; }
+    }
+    run += seg;
+  }
+  return total ? bestD / total : 0;
+}
+function leg(a, b) {             // route and direction steps between two stops
+  const A = place(a), B = place(b), key = `${A}>${B}`;
+  const coords = GEO.legs[key] || GEO.legs[`${B}>${A}`].slice().reverse();
+  return { key: `${A}_${B}`, coords, fr: GEO.steps[key], len: lengthOf(coords) };
+}
+
+/* ------------------------------------------------------------- location */
+
+const geo = { status: 'pending', pos: null, started: false };   // pending | off | far | live
+function startGeo() {
+  if (geo.started) return; geo.started = true;
+  if (!navigator.geolocation) { geo.status = 'off'; return; }
+  navigator.geolocation.watchPosition(p => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    const far = dist(ll, GEO.center) > GEO.radius, was = geo.status;
+    geo.status = far ? 'far' : 'live'; geo.pos = far ? null : ll;
+    if (!SCENES[scene].walk) return;
+    if (geo.status === 'live') liveFix(); else if (was !== geo.status) render();
+  }, () => {
+    if (geo.status === 'live') return;          // keep the last good fix through a brief dropout
+    geo.status = 'off'; if (SCENES[scene].walk) render();
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
+}
+const live = () => geo.status === 'live' && geo.pos;
+
+// A real position arrived: work out which step we are on, and whether we have reached the next stop.
+function liveFix() {
+  const w = walk();
+  if (st.card != null || w.atEnd) { if (meMarker) meMarker.setLatLng(geo.pos); return; }
+  if (dist(geo.pos, w.leg.coords[w.leg.coords.length - 1]) < 25) return arrive();
+  st.liveF = fractionAt(w.leg.coords, geo.pos);
+  st.step = Math.min(w.leg.fr.findIndex(f => f > st.liveF) >>> 0, w.leg.fr.length - 1);
+  render();
+}
+
+/* ------------------------------------------------------------------ walk */
+
+// Everything about where we are on the current walk, derived from the scene and its state.
+function walk() {
+  const p = SCENES[scene].walk.p, cut = !!st.cut;
+  const stops = p === FAMILY ? (cut ? WALK_FAMILY_SHORT : WALK_FAMILY) : WALK_EUROPEAN;
+  const at = Math.min(st.at || 0, stops.length - 1), atEnd = at >= stops.length - 1;
+  const lg = atEnd ? null : leg(stops[at].id, stops[at + 1].id);
+  const f = atEnd ? 0 : live() ? (st.liveF || 0) : (st.step ? lg.fr[st.step - 1] : 0);
+  const here = atEnd ? stopPoint(stops, at) : along(lg.coords, f);
+  return { p, cut, stops, at, atEnd, leg: lg, f, pos: live() ? geo.pos : here };
+}
+function stopPoint(stops, i) {
+  if (i === 0) return leg(stops[0].id, stops[1].id).coords[0];
+  const c = leg(stops[i - 1].id, stops[i].id).coords; return c[c.length - 1];
+}
+
+let map, layer, meMarker, controls = [], fitted = '', moving = false;
+
+function ensureMap() {
+  if (map) return;
+  map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: 0.25 });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+}
+
+function label(text, cls) { return `<span dir="${LANGS[lang].dir}">${text}</span>`; }
+
+function drawMap(w) {
+  const side = isRtl() ? 'left' : 'right';
+
+  // Controls are rebuilt so their tooltips follow the language
+  controls.forEach(c => c.remove());
+  const Fit = L.Control.extend({ onAdd() {
+    const d = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', '', d);
+    a.href = '#'; a.title = t('map.fit'); a.setAttribute('aria-label', t('map.fit')); a.innerHTML = '⤢'; a.style.fontSize = '18px';
+    L.DomEvent.on(a, 'click', e => { L.DomEvent.stop(e); fitWhole(w); });
+    return d;
+  } });
+  controls = [
+    L.control.zoom({ position: 'top' + side, zoomInTitle: t('map.zoomIn'), zoomOutTitle: t('map.zoomOut') }),
+    new Fit({ position: 'top' + side }),
+    L.control.attribution({ position: 'bottom' + side, prefix: false })
+      .addAttribution(`© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ${t('map.contributors')}`),
+  ];
+  controls.forEach(c => c.addTo(map));
+
+  layer.clearLayers();
+  const all = [];
+  for (let i = 0; i < w.stops.length - 1; i++) all.push(...leg(w.stops[i].id, w.stops[i + 1].id).coords);
+  L.polyline(all, { color: '#fff', weight: 9, opacity: .9, interactive: false }).addTo(layer);
+  L.polyline(all, { color: '#b8862f', weight: 4.5, opacity: 1, interactive: false }).addTo(layer);
+  // The part already walked, greyed
+  const walked = [];
+  for (let i = 0; i < w.at; i++) walked.push(...leg(w.stops[i].id, w.stops[i + 1].id).coords);
+  if (walked.length) L.polyline(walked, { color: '#a89a84', weight: 4.5, interactive: false }).addTo(layer);
+
+  // A stop dropped by "running late" stays visible, crossed out
+  if (w.cut) WALK_FAMILY.filter(s => s.cuttable).forEach(s => {
+    const c = leg('dome', s.id).coords;
+    L.marker(c[c.length - 1], { interactive: false, icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 14], html: '<div class="mk cut">×</div>' }) })
+      .addTo(layer).bindTooltip(label(`<s>${t(`stops.${s.id}.name`)}</s>`), { permanent: true, direction: 'top', offset: [0, -14], className: 'lbl' });
+  });
+
+  w.stops.forEach((s, i) => {
+    const cls = ['mk', s.food && 'food', i < w.at && 'done', i === w.at + 1 && 'next'].filter(Boolean).join(' ');
+    const twin = w.stops.findIndex(x => place(x.id) === place(s.id)) < i;
+    const m = L.marker(stopPoint(w.stops, i), {
+      zIndexOffset: i === w.at + 1 ? 500 : 0, title: plain(t(`stops.${s.id}.name`)),
+      icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [twin ? -10 : 14, 14], html: `<div class="${cls}">${i + 1}${s.food ? '<i>🍴</i>' : ''}</div>` }),
+    }).addTo(layer);
+    m.on('click', () => { if (!moving) { st.card = i; render(); } });
+    // The last stop can sit on top of the first (a loop) or of an earlier one; label the next stop only
+    if (i === w.at + 1) m.bindTooltip(label(t(`stops.${s.id}.name`)), { permanent: true, direction: 'top', offset: [0, -14], className: 'lbl' });
+  });
+
+  meMarker = L.marker(w.pos, { zIndexOffset: 1000, interactive: false, icon: L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me"></div>' }) })
+    .addTo(layer).bindTooltip(label(t('map.youAreHere')), { permanent: true, direction: 'bottom', offset: [0, 10], className: 'lbl me-lbl' });
+
+  // View: the whole walk when it starts or changes, otherwise you and the next stop
+  map.invalidateSize(false);
+  const key = w.p.id + (w.cut ? '-short' : '');
+  if (fitted !== key || SCENES[scene].walk.late || (w.at === 0 && !st.step && !live())) { fitted = key; fitWhole(w, true); }
+  else if (!w.atEnd) map.flyToBounds([w.pos, stopPoint(w.stops, w.at + 1)], { padding: [60, 60], maxZoom: 18, duration: .5 });
+  else map.flyTo(w.pos, 18, { duration: .5 });
+}
+function fitWhole(w, instant) {
+  const all = []; for (let i = 0; i < w.stops.length - 1; i++) all.push(...leg(w.stops[i].id, w.stops[i + 1].id).coords);
+  map.fitBounds(all, { padding: [34, 34], animate: !instant });
+}
+
+function renderWalk() {
+  const late = SCENES[scene].walk.late;
+  mapwrap.hidden = false; screen.hidden = true;
+  startGeo(); ensureMap();
+  const w = walk();
+  $('clock').textContent = late && w.at === SCENES[scene].walk.at ? '2:04' : w.stops[w.at].t;
+
+  // Top of the map: mode chip, and the "running late" message in that scene
+  const mode = live() ? 'live' : geo.status === 'off' ? 'demoOff' : geo.status === 'far' ? 'demoFar' : 'demoPending';
+  $('maptop').innerHTML = `<span class="mode ${live() ? 'live' : ''}">${t('map.' + mode)}</span>` + (late ? `
+    <div class="banner ${w.cut ? 'ok' : ''}"><b>${t(w.cut ? 'late.headAfter' : 'late.headBefore')}</b>${t(w.cut ? 'late.toast' : 'late.alert')}
+      <div class="meta">${hasPass ? `<span class="pill ok">${t('late.passActive')}</span>` : ''}
+      ${w.cut ? `<span class="pill ok">${t('late.pillBy')}</span><span class="pill">${t('late.pillSaved')}</span>` : `<span class="pill warn">${t('late.pillBehind')}</span>`}</div>
+    </div>` : '');
+
+  drawMap(w);
+
+  // Directions to the next stop
+  if (w.atEnd) $('navpanel').innerHTML = `<p>${t('map.done')}</p>`;
+  else {
+    const steps = t('nav.legs.' + w.leg.key), k = Math.min(st.step || 0, steps.length - 1);
+    const m = Math.max(10, Math.round(w.leg.len * (1 - w.f) / 10) * 10);
+    $('navpanel').innerHTML = `
+      <div class="row"><span class="eyebrow">${t('map.nextStop')} · ${w.at + 2}</span><span class="left">${t('map.left', { m, min: Math.max(1, Math.ceil(m / 60)) })}</span></div>
+      <b>${t(`stops.${w.stops[w.at + 1].id}.name`)}</b>
+      <p>${steps[k]}</p>
+      <small>${t('map.step', { n: k + 1, total: steps.length })}</small>`;
+  }
+
+  // Buttons
+  const after = () => go(SCENES.findIndex((s, i) => i > scene && !s.walk));
+  if (late && !w.cut) button(t('late.button'), 'late', () => { st.cut = true; render(); }, '⏱');
+  else {
+    if (late) button(t('late.cta'), '', after);
+    if (w.atEnd) button(t('card.finish'), '', after);
+    else if (!live()) button(t('map.next'), late ? 'ghost' : '', nextStep, late ? '' : '➜', true);
+    if (w.p === EUROPEAN && !w.atEnd) button(t('map.finish'), 'ghost', after);
+  }
+
+  if (st.card != null) renderCard(w); else cardLayer.hidden = true;
+}
+
+// Demo mode: move the dot to the end of the current direction step.
+function nextStep() {
+  const w = walk(); if (w.atEnd || moving) return;
+  const f0 = w.f, f1 = w.leg.fr[st.step || 0], arriving = (st.step || 0) + 1 >= w.leg.fr.length;
+  const t0 = performance.now(), ms = 700; moving = true;
+  foot.querySelectorAll('button').forEach(b => b.disabled = true);
+  (function frame() {              // timer-based so it also runs in a background tab
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    meMarker.setLatLng(along(w.leg.coords, f0 + (f1 - f0) * k));
+    if (k < 1) return setTimeout(frame, 16);
+    moving = false;
+    if (arriving) arrive(); else { st.step = (st.step || 0) + 1; render(); }
+  })();
+}
+
+// Reaching a stop opens its story card. Stops that are scenes of the pitch switch to that scene.
+function arrive() {
+  const p = SCENES[scene].walk.p, at = (st.at || 0) + 1;
+  const sc = SCENES.findIndex(s => s.walk && s.walk.p === p && s.walk.card && s.walk.at === at);
+  if (sc >= 0 && sc !== scene && !st.cut) return go(sc);
+  st = { ...st, at, step: 0, liveF: 0, card: at };
+  render();
+}
+
+/* ------------------------------------------------------------ story card */
+
+function gallery(stopId) {
+  const id = place(stopId), photos = (window.BTG_PHOTOS || {})[id] || [];
+  if (!photos.length) return '';
+  const caps = lookup(lang, 'photos.' + id) || lookup('en', 'photos.' + id) || [];
+  return `<div class="gal" id="gal">${photos.map((p, i) => {
+    const when = p.year ? (p.approx ? t('card.circa', { y: p.year }) : p.year) : '';
+    const era = p.era ? `<span class="era ${p.era}">${t('card.' + p.era)}${when ? ' · ' + when : ''}</span>` : '';
+    return `<figure><div class="ph"><img src="photos/${p.file}" alt="${plain(caps[i] || '')}" width="${p.w}" height="${p.h}" ${i ? 'loading="lazy"' : ''}>${era}</div>
+      <figcaption>${caps[i] || ''}<small>${t('card.photo')}: <a href="${p.source}" target="_blank" rel="noopener"><bdi>${p.author}</bdi></a> · <bdi>${p.license === 'PD' ? t('card.pd') : p.license}</bdi></small></figcaption></figure>`;
+  }).join('')}</div>` + (photos.length > 1 ? `<div class="galdots" id="galdots">${photos.map((_, i) => `<button class="${i ? '' : 'on'}"></button>`).join('')}</div>` : '<div style="height:12px;flex:none"></div>');
+}
+function wireGallery() {
+  const gal = $('gal'), dots = $('galdots'); if (!gal || !dots) return;
+  const figs = [...gal.children], btns = [...dots.children];
+  btns.forEach((b, i) => b.onclick = () => figs[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }));
+  gal.onscroll = () => {
+    const x = gal.getBoundingClientRect().left + gal.clientWidth / 2;
+    const i = figs.reduce((best, f, j) => { const r = f.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - x) < best[0] ? [Math.abs((r.left + r.right) / 2 - x), j] : best; }, [Infinity, 0])[1];
+    btns.forEach((b, j) => b.classList.toggle('on', j === i));
+  };
+}
+
+function renderCard(w) {
+  const i = st.card, s = w.stops[i], n = i + 1, total = w.stops.length;
+  cardLayer.hidden = false; cardFoot.innerHTML = '';
+  const close = () => { stopSpeech(); st.card = null; render(); };
+  const cbtn = (label, cls, fn, icon, flip) => button(label, cls, fn, icon, flip, cardFoot);
+
+  if (s.id === 'kaak') {
+    cardBody.innerHTML = gallery(s.id) + `
+      <div class="eyebrow">${t('kaak.eyebrow', { n, total })}</div>
+      <h2>${t('kaak.title')}</h2>
+      <div class="chips" style="margin-top:12px">
+        <div class="chip sm on">${t('kaak.diet.halal')}</div><div class="chip sm on">${t('kaak.diet.vegetarian')}</div>
+        <div class="chip sm on">${t('kaak.diet.kids')}</div><div class="chip sm">${t('kaak.diet.kosher')}</div>
+      </div>
+      <div class="card" id="card">
+        <div class="who"><div class="avatar">🥯</div>
+          <div><b>${t('kaak.who')}</b><span>${t('kaak.role')}</span></div>
+          <button class="play" id="play" aria-label="${t('card.listen')}"><span class="flip">▶</span></button></div>
+        <div class="text">${t('kaak.story')}</div>
+        <div class="look"><b>${t('common.lookNow')}</b> ${t('kaak.look')}</div>
+        <div class="rev">${t('kaak.confirmed')} · <u>${t('kaak.closed')}</u> · <u>${t('kaak.wrong')}</u></div>
+      </div>
+      <div class="toast">🎧 ${t('kaak.toast')}</div>`;
+    $('play').onclick = () => { stopSpeech(); if (!speak(plain(t('kaak.story')), { rate: 0.95, pitch: 1 })) noVoiceNote($('card')); };
+    cbtn(t('kaak.cta'), '', close);
+  }
+
+  else if (s.id === 'qibli') {
+    const lines = t('saladin.lines'), alt = t('saladin.nameAlt');
+    cardBody.innerHTML = gallery(s.id) + `
+      <div class="eyebrow">${t('saladin.eyebrow', { n, total })}</div>
+      <h2>${t('saladin.title')}</h2>
+      <div class="hero" id="hero">
+        ${alt ? `<div class="alt">${alt}</div>` : ''}
+        <div class="name">${t('saladin.name')}</div>
+        <div class="yr">${t('saladin.sub')}</div>
+        <div class="wave" id="wave">${'<i></i>'.repeat(22)}</div>
+        <div class="lines" id="lines"><p class="idle">${t('saladin.idle')}</p></div>
+        <div class="look" id="look" style="display:none"><b>${t('common.lookNow')}</b> ${t('saladin.look')}</div>
+        <div class="bar"><i id="prog"></i></div>
+        <div class="rev">${t('saladin.reviewed')}</div>
+      </div>`;
+    const leave = () => go(SCENES.findIndex(x => x.id === 'late'));
+    const play = () => {
+      stopSpeech(); const token = storyToken;
+      $('wave').classList.add('live'); $('look').style.display = 'none';
+      cardFoot.innerHTML = ''; cbtn(t('saladin.skip'), 'ghost', finish);
+      let k = 0;
+      (function line() {
+        if (token !== storyToken) return;
+        if (k >= lines.length) return finish();
+        $('lines').innerHTML = `<p>${lines[k]}</p>`;
+        $('prog').style.width = ((k + 1) / lines.length * 100) + '%';
+        if (k === lines.length - 2) $('look').style.display = 'block';
+        if (!speak(lines[k++], { rate: 0.9, pitch: 0.7 }, line)) noVoiceNote($('hero'));
+      })();
+    };
+    const finish = () => {
+      stopSpeech(); st.done = true;
+      $('wave').classList.remove('live'); $('prog').style.width = '100%'; $('look').style.display = 'block';
+      $('lines').innerHTML = `<p>${t('saladin.last')}</p>`;
+      cardFoot.innerHTML = '';
+      cbtn(t('saladin.more'), 'gold', showPass, '🔒');
+      cbtn(t('saladin.next'), 'ghost', showPass);
+    };
+    const showPass = () => {
+      st.sheet = true;
+      overlay.innerHTML = `
+        <div class="sheet-wrap"><div class="sheet">
+          <div class="eyebrow">${t('pass.eyebrow')}</div>
+          <h2>${t('pass.title')}</h2>
+          <div class="price">${t('pass.price')}<small>${t('pass.priceNote')}</small></div>
+          <ul>${['🎭', '📜', '🥯'].map((ic, j) => `<li>${ic} <span>${t('pass.perks')[j]}</span></li>`).join('')}</ul>
+          <button class="btn gold" id="buy">${t('pass.buy')}</button>
+          <button class="btn ghost" id="later">${t('pass.later')}</button>
+        </div></div>`;
+      $('buy').onclick = () => { hasPass = true; leave(); };
+      $('later').onclick = () => { hasPass = false; leave(); };
+    };
+    if (st.done) { finish(); if (st.sheet) showPass(); }
+    else cbtn(t('saladin.play'), 'gold', play, '▶', true);
+  }
+
+  else {
+    const voice = t(`stops.${s.id}.voice`), note = t(`stops.${s.id}.note`);
+    cardBody.innerHTML = gallery(s.id) + `
+      <div class="eyebrow">${t(s.food ? 'card.eyebrowFood' : 'card.eyebrow', { n, total })}</div>
+      <h2>${t(`stops.${s.id}.name`)}</h2>
+      <div class="card" id="card">
+        ${voice ? `<div class="who"><div class="avatar">${s.food ? '🥯' : s.character ? '🎭' : '🎙'}</div>
+          <div><b>${voice}</b></div>
+          <button class="play" id="play" aria-label="${t('card.listen')}"><span class="flip">▶</span></button></div>` : ''}
+        <div class="text">${note}</div>
+      </div>`;
+    if ($('play')) $('play').onclick = () => { stopSpeech(); if (!speak(plain(note), { rate: 0.95, pitch: 1 })) noVoiceNote($('card')); };
+    const last = i === w.stops.length - 1 && i === w.at;
+    cbtn(t(last ? 'card.finish' : i === w.at ? 'card.next' : 'card.close'), '', last
+      ? () => { stopSpeech(); go(SCENES.findIndex((x, j) => j > scene && !x.walk)); } : close);
+  }
+  cardBody.scrollTop = 0;
+  wireGallery();
+}
+
+/* ---------------------------------------------------------------- scenes */
+
+const SCENES = [
+  { id: 'gate1',   run: gateScene(FAMILY), clock: FAMILY.clock },
+  { id: 'q1',      run: questionScene(FAMILY), clock: FAMILY.clock },
+  { id: 'plan1',   run: planScene(FAMILY, WALK_FAMILY), clock: FAMILY.clock },
+  { id: 'walk1',   walk: { p: FAMILY, at: 0 } },                 // map, leaving Damascus Gate
+  { id: 'kaak',    walk: { p: FAMILY, at: 1, card: true } },     // arrived at the ka'ak stop
+  { id: 'saladin', walk: { p: FAMILY, at: 3, card: true } },     // arrived at Al-Qibli
+  { id: 'late',    walk: { p: FAMILY, at: 3, late: true } },     // behind schedule, on the map
+  { id: 'gate2',   run: gateScene(EUROPEAN), clock: EUROPEAN.clock },
+  { id: 'q2',      run: questionScene(EUROPEAN), clock: EUROPEAN.clock },
+  { id: 'plan2',   run: planScene(EUROPEAN, WALK_EUROPEAN), clock: EUROPEAN.clock },
+  { id: 'walk2',   walk: { p: EUROPEAN, at: 0 } },
+  { id: 'end',     run: endScene },
+];
+
+/* ---------------------------------------------------------------- render */
+
+// Moves to a scene (resets that scene's state).
+function go(n) {
+  scene = Math.max(0, Math.min(SCENES.length - 1, n));
+  const w = SCENES[scene].walk;
+  st = w ? { at: w.at, step: 0, card: w.card ? w.at : null } : {};
+  screen.scrollTop = 0;
+  screen.style.animation = 'none'; void screen.offsetWidth; screen.style.animation = '';
+  render();
+}
+
+// Draws the current scene in the current language (also used when the language changes).
+function render() {
+  const L_ = LANGS[lang], s = SCENES[scene];
+  stopSpeech(); overlay.innerHTML = ''; foot.innerHTML = '';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = L_.dir;
+  document.title = t('meta.title');
+
+  $('brand').textContent = t('meta.brand');
+  $('capBrand').textContent = t('meta.brand');
+  $('capAlt').textContent = t('meta.brandAlt');
+  $('hint').textContent = t('meta.hint');
+  $('capTitle').textContent = t(`cap.${s.id}.title`);
+  $('capText').textContent = t(`cap.${s.id}.text`);
+
+  $('langSw').setAttribute('aria-label', t('meta.switcher'));
+  $('langSw').innerHTML = Object.keys(LANGS).map(c =>
+    `<button class="${c === lang ? 'on' : ''}" data-c="${c}" lang="${c}">${LANGS[c].name}</button>`).join('');
+  $('langSw').querySelectorAll('button').forEach(b => b.onclick = () => setLang(b.dataset.c));
+
+  $('dots').innerHTML = SCENES.map((_, i) => `<button class="${i === scene ? 'on' : ''}" data-i="${i}"></button>`).join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.i));
+
+  if (s.walk) renderWalk();
+  else {
+    mapwrap.hidden = true; cardLayer.hidden = true; screen.hidden = false;
+    if (s.clock) $('clock').textContent = s.clock;
+    s.run();
+  }
+}
+
+// Arrow keys follow reading direction: "forward" is right in English, left in Arabic.
+document.addEventListener('keydown', e => {
+  const fwd = isRtl() ? 'ArrowLeft' : 'ArrowRight', back = isRtl() ? 'ArrowRight' : 'ArrowLeft';
+  if (e.key === fwd) go(scene + 1);
+  if (e.key === back) go(scene - 1);
+});
+
+// Optional deep link for rehearsals: ?lang=en&scene=5&state=done|sheet|cut|card&at=2&step=1
+go(+params.get('scene') || 0);
+if (SCENES[scene].walk) {
+  const s0 = params.get('state');
+  if (params.get('at')) st.at = +params.get('at');
+  if (params.get('step')) st.step = +params.get('step');
+  if (s0 === 'done') st.done = true;
+  if (s0 === 'sheet') { st.done = true; st.sheet = true; }
+  if (s0 === 'cut') st.cut = true;
+  if (s0 === 'card') st.card = st.at;
+  render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.BTG_PHOTOS = {};
